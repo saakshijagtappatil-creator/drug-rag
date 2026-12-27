@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "attribution": {
+    "commit": "",
+    "pr": "",
+    "sessionUrl": false
+  },
+  "permissions": {
+    "ask": [
+      "Bash(gh pr merge *)",
+      "Bash(git push * main*)",
+      "Bash(git push *--force*)",
+      "Bash(alembic *)",
+      "Bash(uv run alembic *)",
+      "Bash(make migrate*)",
+      "Bash(make load-full*)",
+      "Bash(make deploy*)",
+      "Bash(cloudflared *)"
+    ],
+    "deny": [
+      "Read(**/.env)",
+      "Read(**/.env.local)",
+      "Read(**/.env.production)",
+      "Edit(**/.env)",
+      "Edit(**/.env.local)",
+      "Edit(**/.env.production)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/approval_gate.py\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
