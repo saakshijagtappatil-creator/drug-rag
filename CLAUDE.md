@@ -21,7 +21,7 @@ Docker Compose for services. Ollama runs natively on macOS.
 - `make setup` once, then `make up`, `make api` and `make web`
 - `make check` runs every lint, type check, test and build. Run it before you finish.
 - `make migrate` updates the tables. `make load-trial` loads 10 drugs and `make load` all listed ones.
-- `make ask` answers questions in the terminal. `make eval` scores both models and `make eval-search` only the search.
+- `make ask` answers questions in the terminal. `make eval` scores the answers and `make eval-search` only the search.
 - One backend test: `cd backend && uv run pytest tests/test_health.py`
 
 ## How to work

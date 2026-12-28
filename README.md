@@ -4,7 +4,7 @@ Chat app that answers drug questions from public FDA label data, with citations.
 
 > This is a portfolio project. It does not give medical advice.
 
-**Status:** phase 2 of 7 in progress. You can ask questions in the terminal and get answers with citations. Scores come next, then the agent and the chat page. See the [plan](docs/plan.md) and [decisions](docs/decisions/).
+**Status:** phase 2 of 7 in progress. You can ask questions in the terminal and get answers with citations. The first [scores](docs/evals/baseline.md) are in. The agent and the chat page come later. See the [plan](docs/plan.md) and [decisions](docs/decisions/).
 
 ## Run it on a Mac
 
@@ -52,10 +52,10 @@ flowchart LR
 
 ## Ask a question
 
-Install [Ollama](https://ollama.com/download), then download the model that writes the answers (about 17 GB):
+Install [Ollama](https://ollama.com/download), then download the model that writes the answers (about 8 GB):
 
 ```bash
-ollama pull gemma4:26b
+ollama pull gemma4:12b
 make ask
 ```
 
@@ -75,7 +75,7 @@ flowchart LR
 
 ## Score the answers
 
-`make eval` asks the [golden questions](backend/app/evals/golden.toml) with two models and writes a report to `docs/evals/`. It needs `ollama pull qwen3.8:27b` too. `make eval-search` scores only the search, which is much quicker. You can stop either one and run it again: it carries on.
+`make eval` asks the [golden questions](backend/app/evals/golden.toml) and writes a report to `docs/evals/`. `make eval NAME=trial` names the run. To compare two models, and let each one judge the other's answers, use `make eval OPTIONS="--models gemma4:12b qwen3.5:9b"`. `make eval-search` scores only the search, which is much quicker. You can stop either one and run it again: it carries on.
 
 `make down` stops the services and keeps their data. `make check` runs every test. `make help` lists the rest.
 

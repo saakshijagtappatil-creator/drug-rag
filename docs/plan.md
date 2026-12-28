@@ -85,7 +85,7 @@ Repeated and similar questions reuse an earlier answer and its citations, which 
 | Vector search | pgvector, inside Postgres | One database for labels, vectors, keywords and access rules, and one query for all of them | Qdrant: hybrid search built in, but a second database to keep in step |
 | App data and checkpoints | Postgres | Threads, users, audit log and LangGraph checkpoints in one place | SQLite: weak with concurrent users |
 | Embeddings and reranker | BGE-M3, bge-reranker-v2-m3 | Free, local, handles both meaning and exact drug names | Paid embeddings: would use up the $3 |
-| Local model | Ollama with gemma4:26b or qwen3.8:27b | Both fit 32 GB; pick the winner on the golden set | Cloud free tiers: usage limits |
+| Local model | Ollama with gemma4:12b | An 8 GB download that got 97% of the facts right in the first run. gemma4:26b and qwen3.8:27b did not fit on the disk | Cloud free tiers: usage limits |
 | Model gateway | LiteLLM | One interface, fallbacks, spend limits | A custom client per provider |
 | Paid test model | OpenRouter key limited to $3 | Many models behind one key | Separate accounts per provider |
 | Tracing | Arize Phoenix | Free and light to run locally | Self-hosted Langfuse: more services to run |

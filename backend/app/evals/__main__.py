@@ -19,7 +19,8 @@ from app.search.hybrid import Search, SearchSettings
 from app.search.rerank import BgeReranker
 
 ROOT = Path(__file__).resolve().parents[3]
-MODELS = ["gemma4:26b", "qwen3.8:27b"]
+# With two models, each one also judges the answers of the other.
+MODELS = ["gemma4:12b"]
 
 
 def current_commit() -> str:

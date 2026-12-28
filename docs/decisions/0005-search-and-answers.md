@@ -21,10 +21,17 @@ Date: 2026-12-28
 
 These checks can't prove an answer right. "10 mg" passes when the text says "10 mL", and a claim without numbers is not checked at all. The scores are there to show how often that happens.
 
+## Model
+
+`gemma4:12b` writes the answers. The plan named two larger models, but the Mac had 17 GB of free disk and each needs 16 GB or more. In the [first run](../evals/baseline.md) it got the facts right for 66 of 68 questions and said "I don't know" to all 12 that the labels can't answer.
+
+One of the two failures was serious: asked for an adult's daily limit of IV acetaminophen, it gave only the limit for 50 kg and over. Version 2 of the instructions asks for every group that fits the question.
+
 ## Scoring
 
 - The golden set has 80 questions. Fifty have an answer and a quote from the label, 10 can't be answered from the labels, and 20 reword some of these the way people really type, with typos and brand names. The project owner approved them on 2026-12-28, after each answer was compared with its label text. No one with medical training has reviewed them, so the scores show agreement with the labels, not medical correctness.
 - A search counts as right when a chunk of the same drug holds the quote. Section numbers would break when a label changes.
+- No second model fits beside it yet, so nothing has judged whether each claim is supported by its text.
 - Facts such as "4,000 mg" are checked by code. Whether claims are supported is judged with Ragas, by the model that did not write the answer. A small judge makes mistakes, so the report shows its reasons.
 - One large model is loaded at a time. Every step is saved, so a stopped run carries on.
 
