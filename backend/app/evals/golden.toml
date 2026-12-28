@@ -832,7 +832,13 @@ same_as = 34
 id = 73
 type = "reworded"
 ask = "how much iv tylenol can an adult get in 24 hours"
-same_as = 36
+answer = "It depends on weight. At 50 kg or more: 4,000 mg in 24 hours. Under 50 kg: 75 mg/kg in 24 hours, up to 3,750 mg. Both limits count acetaminophen from every route and every product."
+facts = ["4000 mg", "75 mg/kg", "50 kg"]
+[[question.source]]
+label = "Acetaminophen"
+set_id = "88c29438-3648-4b09-bd43-70ad7a35bcb5"
+section = "2 DOSAGE AND ADMINISTRATION > 2.2 Recommended Dosage: Adults and Adolescents"
+quote = "Adults and adolescents weighing under 50 kg: the recommended dosage of Acetaminophen Injection is 15 mg/kg every 6 hours or 12.5 mg/kg every 4 hours, with a maximum single dose of Acetaminophen Injection of 15 mg/kg, a minimum dosing interval of 4 hours, and a maximum daily dose of acetaminophen of 75 mg/kg per day (includes all routes of administration and all acetaminophen-containing products including combination products)."
 
 [[question]]
 id = 74
