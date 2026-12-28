@@ -21,7 +21,7 @@ The result is a file in Git, `labels.csv`, so everyone loads the same labels and
 - IDs come from the label's own ID, so loading twice changes nothing.
 - Old versions keep their sections. Only the current version has chunks, so search can't find outdated text.
 - A label with an unreadable boxed warning is refused and listed in `load_errors`.
-- `PARSER_VERSION` goes up when the parser's output changes. The next load then reads every label again.
+- `PARSER_VERSION` goes up when the parser's output changes. The next load then reads every label again, and keeps the vectors of chunks that didn't change.
 
 ## Embedding
 

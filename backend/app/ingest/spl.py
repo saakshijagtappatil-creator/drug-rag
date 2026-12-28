@@ -15,7 +15,7 @@ from defusedxml.common import DefusedXmlException
 from defusedxml.ElementTree import fromstring
 
 # Raise this when the parser's output changes, so stored labels are read again.
-PARSER_VERSION = 1
+PARSER_VERSION = 2
 
 NS = "{urn:hl7-org:v3}"
 BOXED_WARNING = "34066-1"
@@ -293,6 +293,8 @@ def _inline(element: Element) -> str:
     if tag == "br":
         return "\n"
     text = _flat(element.text) + "".join(_inline(child) + _flat(child.tail) for child in element)
+    if tag == "sup" and text.strip() in ("o", "O", "º", "°"):
+        return "°"
     if tag == "sup" and re.fullmatch(r"\s*[-−–+]?\d+\s*", text):
         return f"^{text.strip()}"  # 10^9, not 109
     if tag == "footnote":
@@ -308,6 +310,9 @@ def _flat(text: str | None) -> str:
 
 
 def _tidy(text: str) -> str:
+    # Some labels write the degree sign as a raised zero: 102.5^0F, 20^0 to 25^0C.
+    text = re.sub(r"(?<=\d)\s*\^0(?=\s*[CF]\b)", "°", text)
+    text = re.sub(r"(?<=\d)\s*\^0(?=\s*(?:to|-|–)\s*\d+(?:\.\d+)?\s*°)", "°", text)
     lines = (" ".join(line.split()).replace(" ]", "]") for line in text.split("\n"))
     return "\n".join(line for line in lines if line)
 
@@ -347,7 +352,7 @@ def _table(element: Element) -> str:
     head = _grid(element.findall(f"{NS}thead/{NS}tr"))
     body = _grid(element.findall(f"{NS}tr") + element.findall(f"{NS}tbody/{NS}tr"))
     foot = _grid(element.findall(f"{NS}tfoot/{NS}tr"))
-    if not head and body and _is_header(element):
+    if not head and len(body) > 1 and _is_header(element):
         head, body = body[:1], body[1:]
     for row in head:
         lines.append(_row(row))
@@ -360,8 +365,21 @@ def _table(element: Element) -> str:
 
 
 def _is_header(table: Element) -> bool:
-    row = table.find(f".//{NS}tr")
-    return row is not None and len(row) > 0 and all(_tag(cell) == "th" for cell in row)
+    """Many labels don't mark the header row, but set only that row in bold."""
+    first, second = list(table.iter(f"{NS}tr"))[:2]
+    if len(first) > 0 and all(_tag(cell) == "th" for cell in first):
+        return True
+    return len(first) > 1 and _is_bold(first) and not _is_bold(second)
+
+
+def _is_bold(row: Element) -> bool:
+    bold = "".join(
+        "".join(content.itertext())
+        for content in row.iter(f"{NS}content")
+        if "bold" in content.get("styleCode", "").lower()
+    )
+    text = "".join("".join(row.itertext()).split())
+    return bool(text) and "".join(bold.split()) == text
 
 
 def _row(cells: list[str]) -> str:

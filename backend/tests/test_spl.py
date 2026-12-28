@@ -50,6 +50,25 @@ def test_units_symbols_and_powers_stay_exact() -> None:
     assert text_of(markup) == "Give ≤5 mcg/kg\nif platelets < 50 x 10^9/L"
 
 
+def test_degree_signs_are_not_read_as_powers() -> None:
+    markup = """<paragraph>Below 102.5<sup>0</sup>F. Store at 20<sup>0</sup> to 25<sup>0</sup>C
+      or 68<sup>o</sup>-77<sup>o</sup>F, not 10<sup>0</sup> to 5.</paragraph>"""
+
+    assert text_of(markup) == "Below 102.5°F. Store at 20° to 25°C or 68°-77°F, not 10^0 to 5."
+
+
+def test_a_bold_first_row_is_the_header() -> None:
+    bold = '<td><content styleCode="bold">{}</content></td>'.format
+    row = "<tr><td>Adults</td><td>10 mg</td></tr>"
+    table = "<table><tbody><tr>{}{}</tr>{}</tbody></table>".format
+
+    marked = text_of(table(bold("Age"), bold("Dose"), row)).split("\n")
+    plain = text_of(table("<td>Children</td>", "<td>5 mg</td>", row)).split("\n")
+
+    assert marked == ["| Age | Dose |", "| --- | --- |", "| Adults | 10 mg |"]
+    assert plain == ["| Children | 5 mg |", "| Adults | 10 mg |"]
+
+
 def test_line_breaks_in_the_file_do_not_split_a_sentence() -> None:
     assert text_of("<paragraph>Take\n   <content>one</content>\n  tablet.</paragraph>") == (
         "Take one tablet."

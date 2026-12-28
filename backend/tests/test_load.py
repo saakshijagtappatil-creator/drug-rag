@@ -108,12 +108,23 @@ def test_an_older_version_never_takes_over(engine: Engine) -> None:
 def test_a_better_parser_reads_stored_labels_again(
     engine: Engine, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    save(engine, make_label())
+    save(engine, make_label(INDICATIONS + DOSAGE))
+    embed_missing(engine, FakeEmbedder())
     monkeypatch.setattr(load, "PARSER_VERSION", PARSER_VERSION + 1)
 
-    assert save(engine, make_label()) is Outcome.UPDATED
-    assert save(engine, make_label()) is Outcome.UNCHANGED
-    assert count(engine, Section) == 1
+    assert save(engine, make_label(INDICATIONS + DOSAGE)) is Outcome.UPDATED
+    assert save(engine, make_label(INDICATIONS + DOSAGE)) is Outcome.UNCHANGED
+    assert count(engine, Section) == 2
+    assert count_missing(engine, "fake") == 0  # The text is the same, so the vectors stay.
+
+
+def test_a_new_version_needs_vectors_only_for_new_text(engine: Engine) -> None:
+    save(engine, make_label(version=1))
+    embed_missing(engine, FakeEmbedder())
+
+    save(engine, make_label(INDICATIONS + DOSAGE, version=2))
+
+    assert count_missing(engine, "fake") == 1
 
 
 def test_labels_share_a_drug(engine: Engine) -> None:

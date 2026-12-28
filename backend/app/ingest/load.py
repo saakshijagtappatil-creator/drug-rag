@@ -11,6 +11,9 @@ from app.db.models import Chunk, Drug, Label, LabelVersion, LoadError, Section, 
 from app.ingest.chunking import ParsedChunk, chunk_label
 from app.ingest.spl import PARSER_VERSION, ParsedLabel
 
+# (heading, text) -> (vector, model name)
+type Vectors = dict[tuple[str, str], tuple[list[float] | None, str | None]]
+
 
 class Outcome(enum.StrEnum):
     ADDED = "added"
@@ -34,12 +37,13 @@ def load_label(session: Session, label: ParsedLabel) -> Outcome:
         return Outcome.UNCHANGED
 
     is_current = label.version_number >= max(known, default=0)
+    vectors = _vectors(session, label.set_id) if is_current else {}
     if is_current:
         _save_label(session, label)
         _retire_versions(session, label.set_id)
     if same:
         session.execute(delete(LabelVersion).where(LabelVersion.id == same.id))
-    _save_version(session, label, is_current)
+    _save_version(session, label, is_current, vectors)
     clear_error(session, label.set_id)
     if not is_current:
         return Outcome.OLDER
@@ -75,6 +79,17 @@ def _save_label(session: Session, label: ParsedLabel) -> None:
     )
 
 
+def _vectors(session: Session, set_id: UUID) -> Vectors:
+    """Vectors of the current text. A chunk that stays the same doesn't need a new one."""
+    rows = session.execute(
+        select(Chunk.heading, Chunk.text, Chunk.embedding, Chunk.embedding_model)
+        .join(Section, Section.id == Chunk.section_id)
+        .join(LabelVersion, LabelVersion.id == Section.version_id)
+        .where(LabelVersion.set_id == set_id, Chunk.embedding.is_not(None))
+    )
+    return {(row.heading, row.text): (row.embedding, row.embedding_model) for row in rows}
+
+
 def _retire_versions(session: Session, set_id: UUID) -> None:
     """Keeps the old text for reference, but takes it out of search."""
     old = select(LabelVersion.id).where(LabelVersion.set_id == set_id)
@@ -90,7 +105,7 @@ def _retire_versions(session: Session, set_id: UUID) -> None:
     )
 
 
-def _save_version(session: Session, label: ParsedLabel, is_current: bool) -> None:
+def _save_version(session: Session, label: ParsedLabel, is_current: bool, vectors: Vectors) -> None:
     version_id = uuid5(label.set_id, f"version {label.version_number}")
 
     def section_id(position: int) -> UUID:
@@ -134,8 +149,11 @@ def _save_version(session: Session, label: ParsedLabel, is_current: bool) -> Non
                     "position": chunk.position,
                     "heading": chunk.heading,
                     "text": chunk.text,
+                    "embedding": vector,
+                    "embedding_model": model,
                 }
                 for chunk in chunks
+                for vector, model in [vectors.get((chunk.heading, chunk.text), (None, None))]
             ],
         )
 
