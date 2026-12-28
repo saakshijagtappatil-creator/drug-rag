@@ -16,6 +16,19 @@ jobs:
   backend:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      POSTGRES_PASSWORD: ci-only
+    services:
+      postgres:
+        image: pgvector/pgvector:0.8.7-pg18
+        env:
+          POSTGRES_USER: drugrag
+          POSTGRES_PASSWORD: ci-only
+          POSTGRES_DB: drugrag
+        ports: ["127.0.0.1:5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U drugrag" --health-interval 5s
+          --health-timeout 3s --health-retries 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -69,9 +82,9 @@ jobs:
         with:
           persist-credentials: false
       - run: docker compose up -d --wait --wait-timeout 180
-      - name: Check that Qdrant and Phoenix answer
+      - name: Check that pgvector is installed and Phoenix answers
         run: |
-          curl -sSf --retry 20 --retry-delay 3 --retry-all-errors http://127.0.0.1:6333/readyz
+          docker compose exec -T postgres psql -U drugrag -d drugrag -tAc "SELECT name FROM pg_available_extensions WHERE name = 'vector'" | grep -x vector
           curl -sSf --retry 20 --retry-delay 3 --retry-all-errors -o /dev/null http://127.0.0.1:6006
       - if: failure()
         run: docker compose logs

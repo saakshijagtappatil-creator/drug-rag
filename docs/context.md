@@ -13,9 +13,9 @@ If the two disagree, ask before building.
 - Machine: Apple Silicon Mac, 32 GB. Runs locally with Docker Compose; Ollama runs natively.
 - App model: Ollama by default. Paid model only for testing, hard limit $3 in total.
 - Data: target all human DailyMed labels; start with a few hundred drugs.
-- Stack: Python, FastAPI, LangGraph with a thin wrapper, Dagster, Qdrant, Postgres,
+- Stack: Python, FastAPI, LangGraph with a thin wrapper, Dagster, Postgres with pgvector,
   BGE-M3, bge-reranker-v2-m3, LiteLLM, Arize Phoenix, pytest and Ragas, Next.js.
-- Answer cache: Postgres plus Qdrant. Keep Redis out for now, behind an interface so it can be added.
+- Answer cache: Postgres with pgvector. Keep Redis out for now, behind an interface so it can be added.
 - A similar question reuses an answer only if drug, dose, route, patient group, intent and permissions match.
 - Editor: any (IntelliJ, PyCharm or VS Code).
 

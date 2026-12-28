@@ -4,28 +4,15 @@ name: drug-rag
 
 services:
   postgres:
-    image: postgres:18-alpine
+    image: pgvector/pgvector:0.8.7-pg18
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-drugrag}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
       POSTGRES_DB: ${POSTGRES_DB:-drugrag}
     ports: ["127.0.0.1:5432:5432"]
-    volumes: ["postgres-data:/var/lib/postgresql"]
+    volumes: ["pgvector-data:/var/lib/postgresql"]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
-      interval: 5s
-      timeout: 3s
-      retries: 20
-    restart: unless-stopped
-
-  qdrant:
-    image: qdrant/qdrant:v1.21.0
-    environment:
-      QDRANT__TELEMETRY_DISABLED: "true"
-    ports: ["127.0.0.1:6333:6333"]
-    volumes: ["qdrant-data:/qdrant/storage"]
-    healthcheck:
-      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/6333"]
       interval: 5s
       timeout: 3s
       retries: 20
@@ -41,6 +28,5 @@ services:
     restart: unless-stopped
 
 volumes:
-  postgres-data:
-  qdrant-data:
+  pgvector-data:
   phoenix-data:
