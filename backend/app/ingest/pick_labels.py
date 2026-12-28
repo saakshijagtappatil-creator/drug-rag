@@ -27,6 +27,7 @@ DRUGS_FILE = DATA / "drugs.txt"
 LABELS_FILE = DATA / "labels.csv"
 COLUMNS = ["drug", "set_id", "title", "company", "type", "form", "route", "why"]
 
+INDICATIONS = "34067-9"
 RX, OTC = "34391-3", "34390-5"
 NDA, BLA, ANDA = "C73594", "C73585", "C73584"  # New drug, biologic, generic
 SEARCH_LIMIT = 300
@@ -149,6 +150,15 @@ FORMS = re.compile(
 RELEASE = re.compile(r"(?:EXTENDED|DELAYED) RELEASE|DISINTEGRATING|CHEWABLE")
 
 
+def says_what_it_is_for(label: ParsedLabel) -> bool:
+    """Some companies file little more than a picture of the box."""
+    uses: set[int] = set()
+    for section in label.sections:
+        if section.code == INDICATIONS or section.parent in uses:
+            uses.add(section.position)
+    return any(label.sections[position].text for position in uses)
+
+
 def broad_form(text: str) -> str:
     """Tablet and film coated tablet count as one form; extended release does not."""
     form, release = FORMS.search(text.upper()), RELEASE.search(text.upper())
@@ -219,6 +229,7 @@ class Picker:
         for label in islice(self._labels(results, taken), TRIES):
             if (
                 contains_exactly(label, drug)
+                and says_what_it_is_for(label)
                 and _label_form(label) not in taken
                 and (label.product_type == "rx" or _may_be_sold_otc(label, drug))
             ):

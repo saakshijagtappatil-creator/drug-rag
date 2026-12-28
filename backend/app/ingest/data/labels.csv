@@ -147,7 +147,7 @@ zolpidem,cbda91f7-4411-4016-80d6-0a349931956d,Zolpidem Tartrate,"Breckenridge Ph
 eszopiclone,3821f4b7-a3c8-4920-ba80-18aa96532c09,Lunesta,Waylis Therapeutics LLC,rx,"TABLET, COATED",ORAL,"main form, original maker"
 suvorexant,e5b72731-1acb-45b7-9c13-290ad12d3951,BELSOMRA,Merck Sharp & Dohme LLC,rx,"TABLET, FILM COATED",ORAL,"main form, original maker"
 lithium,63b3790f-a9b5-47f4-bae1-ddf8b43c13c1,Lithium Carbonate,"Glenmark Pharmaceuticals Inc., USA",rx,CAPSULE,ORAL,"main form, generic"
-lithium,f7f5b69a-c2a1-4586-a189-1475d41387c0,LITHOBID,"ANI Pharmaceuticals, Inc.",rx,"TABLET, FILM COATED, EXTENDED RELEASE",ORAL,"other form, original maker"
+lithium,1b65d27e-5086-4a87-8387-c49f3d060978,Lithium Carbonate,"Glenmark Pharmaceuticals Inc., USA",rx,"TABLET, FILM COATED, EXTENDED RELEASE",ORAL,"other form, generic"
 quetiapine,8ae62aaf-f8c5-417f-baac-0098369ca322,SEROQUEL,"H2-Pharma, LLC",rx,"TABLET, FILM COATED",ORAL,"main form, original maker"
 quetiapine,ab959a35-d0ba-4f18-8f2e-6619d88b16e3,SEROQUELXR,"H2-Pharma, LLC",rx,"TABLET, EXTENDED RELEASE",ORAL,"other form, original maker"
 olanzapine,2ae07ad4-4e58-4740-9f02-035ec061fefc,Olanzapine,Cadila Pharmaceuticals Limited,rx,TABLET,ORAL,"main form, generic"
@@ -410,11 +410,11 @@ omeprazole,3817cb8f-78f0-49cd-b55c-27f44a66d446,Omeprazole,"New Horizon Rx Group
 omeprazole,05fae639-ba68-4c05-8ca7-7c5cc2d50584,omeprazole,Publix Super Markets Inc,otc,"TABLET, DELAYED RELEASE",ORAL,over the counter
 esomeprazole,e2e18e10-6f02-4ccc-842d-1962a3838b74,Esomeprazole strontium,Amneal Pharmaceuticals of New York LLC,rx,"CAPSULE, DELAYED RELEASE",ORAL,"main form, original maker"
 esomeprazole,f539006f-39bb-40b2-8fa0-0d0b489c4840,Esomeprazole magnesium,"ANI Pharmaceuticals, Inc.",rx,"GRANULE, DELAYED RELEASE",ORAL,"other form, generic"
-esomeprazole,ff233fbb-716d-4879-811c-c8d82e3c99ce,esomeprazole magnesium,"GLENMARK THERAPEUTICS INC., USA",otc,"CAPSULE, DELAYED RELEASE",ORAL,over the counter
+esomeprazole,60554fd6-96d5-4e73-b676-332116caa800,Esomeprazole Magnesium,Publix Super Markets Inc,otc,"CAPSULE, DELAYED RELEASE",ORAL,over the counter
 pantoprazole,9c983da1-a8e0-479e-8816-5d5668ea242e,Pantoprazole Sodium,Torrent Pharmaceuticals Limited,rx,"TABLET, DELAYED RELEASE",ORAL,"main form, generic"
 pantoprazole,c857dc41-7b47-4f26-a9f5-d76eb82b44ee,Pantoprazole Sodium,"Civica, Inc.",rx,"INJECTION, POWDER, LYOPHILIZED, FOR SOLUTION",INTRAVENOUS,"other form, original maker"
 lansoprazole,afcc0f14-8b00-41ac-8e62-4094a15b959c,Lansoprazole,Lifestar Pharma LLC.,rx,"CAPSULE, DELAYED RELEASE",ORAL,"main form, generic"
-lansoprazole,76ffd38e-bea8-45a0-b6bd-82f0043ce64d,LANSOPRAZOLE,Zydus Lifesciences Limited,rx,"TABLET, ORALLY DISINTEGRATING",ORAL,"other form, generic"
+lansoprazole,ac051296-6fe3-4ab5-a001-cc3e06199a22,Lansoprazole,NorthStar Rx LLC,rx,"TABLET, ORALLY DISINTEGRATING, DELAYED RELEASE",ORAL,"other form, generic"
 lansoprazole,5cbfc253-35b2-0b6e-bdba-0e212fb59f71,Lansoprazole,Target Corporation,otc,"CAPSULE, DELAYED RELEASE",ORAL,over the counter
 famotidine,4c6f4f9e-f3f5-4ecf-9f40-887e037e8847,Famotidine,"Teva Pharmaceuticals USA, Inc.",rx,"TABLET, FILM COATED",ORAL,"main form, generic"
 famotidine,4af90b5d-f47a-4436-8e24-4cb7e5b758b3,FAMOTIDINE,NorthStar Rx LLC,rx,"POWDER, FOR SUSPENSION",ORAL,"other form, generic"
@@ -509,7 +509,7 @@ ivermectin,0d405318-3db5-41b6-a248-a6c1cfe7a765,Ivermectin,Belmora LLC,otc,LOTIO
 permethrin,443c0446-ccba-4f52-83ed-4c3163f35807,ELIMITE,Aurobindo Pharma Limited,rx,CREAM,TOPICAL,"main form, original maker"
 permethrin,056fb377-34dd-4d33-83d7-c895b105f574,good sense lice killing creme rinse,L. Perrigo Company,otc,LOTION,TOPICAL,over the counter
 mupirocin,a543797a-2c1c-4ea3-bd6c-227a784f92d9,Mupirocin,"Teva Pharmaceuticals USA, Inc.",rx,OINTMENT,TOPICAL,"main form, generic"
-mupirocin,60cd6363-3661-434e-a1b9-c03f12de4a63,Mupirocin,Zydus Lifesciences Limited,rx,CREAM,TOPICAL,"other form, generic"
+mupirocin,6db9b0f5-fbdb-4e2c-b8d9-3e949c48b4c9,Mupirocin,Viona Pharmaceuticals Inc,rx,CREAM,TOPICAL,"other form, generic"
 benzoyl peroxide,9dfc4f2d-3945-40a8-b260-f11eb1b2c742,PR Benzoyl Peroxide Wash,"PruGen, Inc.",rx,LOTION,TOPICAL,"main form, generic"
 benzoyl peroxide,641981e6-460b-44dd-8146-306c47e5367c,Epsolay,Mayne Pharma Commercial LLC,rx,CREAM,TOPICAL,"other form, original maker"
 benzoyl peroxide,58e195bd-f062-00b8-e063-6294a90aee60,Proactiv 10% BPO Wash,"Alchemee, LLC",otc,GEL,TOPICAL,over the counter

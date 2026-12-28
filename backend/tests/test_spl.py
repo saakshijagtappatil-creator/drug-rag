@@ -139,6 +139,7 @@ def test_plain_salts_keep_their_own_name() -> None:
         (make_label(kind="50578-4"), "Unsupported document type"),
         (make_label(ingredients=""), "no active ingredient"),
         (make_label(section("34067-9", "", "")), "no text"),
+        (make_label(section("51945-4", "PACKAGE", "NDC 123")), "no text"),
     ],
 )
 def test_bad_files_are_refused(xml: bytes, message: str) -> None:

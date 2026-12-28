@@ -4,7 +4,7 @@ Date: 2026-12-28
 
 ## Choosing labels
 
-DailyMed has over a thousand labels for ibuprofen alone. We load up to three per drug: the most common prescription form, another form, and an over-the-counter label. Original makers come before generics, and companies that only repackage come last. Homeopathic and unapproved over-the-counter products are left out.
+DailyMed has over a thousand labels for ibuprofen alone. We load up to three per drug: the most common prescription form, another form, and an over-the-counter label. Original makers come before generics, and companies that only repackage come last. Homeopathic and unapproved over-the-counter products are left out, and so are labels that don't say what the drug is for.
 
 The result is a file in Git, `labels.csv`, so everyone loads the same labels and a person can review them.
 

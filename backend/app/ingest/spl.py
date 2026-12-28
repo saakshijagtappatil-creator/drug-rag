@@ -20,6 +20,7 @@ PARSER_VERSION = 1
 NS = "{urn:hl7-org:v3}"
 BOXED_WARNING = "34066-1"
 UNCLASSIFIED = "42229-5"
+PACKAGE = "51945-4"  # The text printed on the box
 PRODUCT_DATA = "48780-1"  # Holds only coded product data, no text.
 PRODUCT_TYPES = {"34391-3": "rx", "34390-5": "otc"}
 
@@ -89,8 +90,8 @@ def parse_label(xml: bytes) -> ParsedLabel:
         raise LabelError("The label lists no active ingredient.")
 
     sections = tuple(_sections(root))
-    if not any(section.text for section in sections):
-        raise LabelError("The label has no text.")
+    if not any(section.text and section.code != PACKAGE for section in sections):
+        raise LabelError("The label has no text beyond its package.")
 
     return ParsedLabel(
         set_id=_uuid(_attribute(root, "setId", "root")),

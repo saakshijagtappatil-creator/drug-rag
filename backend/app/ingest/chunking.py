@@ -4,7 +4,7 @@ import re
 from collections.abc import Iterator
 from dataclasses import dataclass
 
-from app.ingest.spl import ParsedLabel, ParsedSection
+from app.ingest.spl import PACKAGE, ParsedLabel, ParsedSection
 
 # About 500 tokens of label text.
 MAX_CHARS = 2000
@@ -12,7 +12,7 @@ MAX_CHARS = 2000
 MIN_CHARS = 200
 
 # Kept with the label, but not searched: pictures of the box, and a list of what changed.
-NOT_SEARCHED = {"51945-4", "43683-2"}
+NOT_SEARCHED = {PACKAGE, "43683-2"}
 
 
 @dataclass(frozen=True)

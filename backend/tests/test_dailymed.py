@@ -3,7 +3,7 @@ from uuid import UUID
 
 import httpx
 import pytest
-from labels import SET_ID, TESTAMOL, ingredient, make_label
+from labels import SET_ID, TESTAMOL, ingredient, make_label, section
 
 from app.ingest.dailymed import DailyMed, DailyMedError, save_label
 from app.ingest.pick_labels import (
@@ -12,6 +12,7 @@ from app.ingest.pick_labels import (
     contains_exactly,
     read_drugs,
     read_picks,
+    says_what_it_is_for,
     write_picks,
 )
 from app.ingest.spl import parse_label
@@ -33,6 +34,14 @@ def test_a_missing_label_fails_at_once_and_leaves_no_file(tmp_path: Path) -> Non
         save_label(client(httpx.Response(404)), SET_ID, tmp_path)
 
     assert list(tmp_path.iterdir()) == []
+
+
+def test_a_label_must_say_what_the_drug_is_for() -> None:
+    part = section("42229-5", "1.1 Adults", "For test pain")
+
+    assert says_what_it_is_for(parse_label(make_label()))
+    assert says_what_it_is_for(parse_label(make_label(section("34067-9", "1 USES", "", part))))
+    assert not says_what_it_is_for(parse_label(make_label(section("34089-3", "ABOUT", "Text"))))
 
 
 def test_only_the_asked_ingredients_match() -> None:
