@@ -99,6 +99,14 @@ def test_every_dose_in_a_table_keeps_its_headers() -> None:
     ]
 
 
+def test_two_doses_in_one_cell_stay_apart() -> None:
+    markup = """<table><tbody><tr><td><paragraph>250 mg</paragraph><paragraph>(half tablet)
+      </paragraph><paragraph>500 mg</paragraph></td><td>10.5<br/>7.8</td>
+      <td>Placebo<br/>(N=20)</td></tr></tbody></table>"""
+
+    assert text_of(markup) == "| 250 mg (half tablet); 500 mg | 10.5; 7.8 | Placebo (N=20) |"
+
+
 def test_equal_doses_stay_in_their_columns() -> None:
     markup = """<table><thead><tr><th>Day 1</th><th>Day 2</th></tr></thead>
       <tbody><tr><td colspan="2">Adults</td></tr>

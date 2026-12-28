@@ -15,7 +15,7 @@ from defusedxml.common import DefusedXmlException
 from defusedxml.ElementTree import fromstring
 
 # Raise this when the parser's output changes, so stored labels are read again.
-PARSER_VERSION = 2
+PARSER_VERSION = 3
 
 NS = "{urn:hl7-org:v3}"
 BOXED_WARNING = "34066-1"
@@ -394,7 +394,12 @@ def _span(cell: Element, name: str) -> int:
 
 
 def _cell(cell: Element) -> str:
-    return " ".join(render(cell).split()).replace("|", "/")
+    """One line of text. Values on separate lines stay apart: 250 mg; 500 mg."""
+    text = render(cell).replace("|", "/")
+    # A new paragraph, or a new line that goes from one number to the next.
+    text = re.sub(r"(?<![.?!;:,(])\n\n(?!\()", "; ", text)
+    text = re.sub(r"(?<=\d)([^\n;:,]*)\n(?=[<>≤≥]?\s*\d)", r"\1; ", text)
+    return " ".join(text.split())
 
 
 def _grid(rows: list[Element]) -> list[list[str]]:
