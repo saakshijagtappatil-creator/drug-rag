@@ -1,0 +1,337 @@
+# Drugs for the first load, by active ingredient. One per line; "a + b" is a combination.
+# After a change, run `make pick-labels` to choose their labels again.
+
+# Pain and inflammation
+acetaminophen
+aspirin
+ibuprofen
+naproxen
+diclofenac
+meloxicam
+celecoxib
+indomethacin
+ketorolac
+etodolac
+nabumetone
+tramadol
+oxycodone
+oxycodone + acetaminophen
+hydrocodone + acetaminophen
+morphine
+hydromorphone
+fentanyl
+methadone
+buprenorphine
+buprenorphine + naloxone
+codeine + acetaminophen
+naloxone
+naltrexone
+lidocaine
+
+# Muscle, bone and gout
+cyclobenzaprine
+methocarbamol
+baclofen
+tizanidine
+carisoprodol
+metaxalone
+alendronate
+ibandronate
+raloxifene
+denosumab
+teriparatide
+allopurinol
+febuxostat
+colchicine
+
+# Migraine and seizures
+sumatriptan
+rizatriptan
+zolmitriptan
+topiramate
+gabapentin
+pregabalin
+lamotrigine
+levetiracetam
+phenytoin
+carbamazepine
+oxcarbazepine
+divalproex
+zonisamide
+phenobarbital
+
+# Mental health and sleep
+sertraline
+fluoxetine
+citalopram
+escitalopram
+paroxetine
+venlafaxine
+desvenlafaxine
+duloxetine
+bupropion
+mirtazapine
+trazodone
+vortioxetine
+amitriptyline
+nortriptyline
+doxepin
+buspirone
+hydroxyzine
+alprazolam
+lorazepam
+clonazepam
+diazepam
+temazepam
+zolpidem
+eszopiclone
+suvorexant
+lithium
+quetiapine
+olanzapine
+risperidone
+aripiprazole
+lurasidone
+haloperidol
+clozapine
+methylphenidate
+dexmethylphenidate
+lisdexamfetamine
+atomoxetine
+modafinil
+
+# Memory and movement
+donepezil
+memantine
+rivastigmine
+carbidopa + levodopa
+ropinirole
+pramipexole
+
+# Blood pressure and heart
+lisinopril
+enalapril
+benazepril
+ramipril
+losartan
+valsartan
+irbesartan
+olmesartan
+telmisartan
+sacubitril + valsartan
+amlodipine
+nifedipine
+diltiazem
+verapamil
+metoprolol
+atenolol
+propranolol
+carvedilol
+bisoprolol
+nebivolol
+labetalol
+hydrochlorothiazide
+lisinopril + hydrochlorothiazide
+losartan + hydrochlorothiazide
+chlorthalidone
+furosemide
+bumetanide
+spironolactone
+triamterene + hydrochlorothiazide
+clonidine
+hydralazine
+doxazosin
+prazosin
+minoxidil
+isosorbide mononitrate
+nitroglycerin
+ranolazine
+digoxin
+amiodarone
+sotalol
+potassium chloride
+
+# Cholesterol
+atorvastatin
+rosuvastatin
+simvastatin
+pravastatin
+lovastatin
+ezetimibe
+fenofibrate
+gemfibrozil
+evolocumab
+
+# Blood clots
+warfarin
+apixaban
+rivaroxaban
+dabigatran
+enoxaparin
+clopidogrel
+ticagrelor
+
+# Diabetes and weight
+metformin
+glipizide
+glimepiride
+glyburide
+pioglitazone
+sitagliptin
+linagliptin
+empagliflozin
+dapagliflozin
+semaglutide
+liraglutide
+dulaglutide
+tirzepatide
+insulin glargine
+insulin lispro
+insulin aspart
+phentermine
+
+# Thyroid and hormones
+levothyroxine
+liothyronine
+methimazole
+estradiol
+progesterone
+medroxyprogesterone
+norethindrone
+levonorgestrel
+testosterone
+finasteride
+dutasteride
+tamsulosin
+cabergoline
+
+# Bladder and sexual health
+oxybutynin
+solifenacin
+mirabegron
+phenazopyridine
+sildenafil
+tadalafil
+
+# Steroids and immune system
+prednisone
+prednisolone
+methylprednisolone
+dexamethasone
+hydrocortisone
+triamcinolone
+clobetasol
+mometasone
+methotrexate
+hydroxychloroquine
+azathioprine
+mycophenolate mofetil
+tacrolimus
+cyclosporine
+adalimumab
+tofacitinib
+leflunomide
+mesalamine
+
+# Allergy, cold, asthma and lungs
+cetirizine
+loratadine
+fexofenadine
+levocetirizine
+diphenhydramine
+chlorpheniramine
+pseudoephedrine
+phenylephrine
+guaifenesin
+dextromethorphan
+benzonatate
+oxymetazoline
+fluticasone propionate
+budesonide
+albuterol
+fluticasone + salmeterol
+budesonide + formoterol
+tiotropium
+ipratropium
+montelukast
+epinephrine
+
+# Stomach and digestion
+omeprazole
+esomeprazole
+pantoprazole
+lansoprazole
+famotidine
+sucralfate
+calcium carbonate
+bismuth subsalicylate
+lactulose
+loperamide
+polyethylene glycol 3350
+bisacodyl
+docusate
+sennosides
+psyllium
+ondansetron
+metoclopramide
+promethazine
+meclizine
+dicyclomine
+linaclotide
+ursodiol
+
+# Infections
+amoxicillin
+amoxicillin + clavulanate
+penicillin V
+cephalexin
+cefdinir
+ceftriaxone
+azithromycin
+clarithromycin
+doxycycline
+ciprofloxacin
+levofloxacin
+sulfamethoxazole + trimethoprim
+nitrofurantoin
+clindamycin
+metronidazole
+vancomycin
+linezolid
+rifampin
+isoniazid
+fluconazole
+terbinafine
+clotrimazole
+miconazole
+ketoconazole
+acyclovir
+valacyclovir
+oseltamivir
+emtricitabine + tenofovir
+ivermectin
+permethrin
+mupirocin
+
+# Skin and eyes
+benzoyl peroxide
+adapalene
+tretinoin
+isotretinoin
+salicylic acid
+latanoprost
+timolol
+brimonidine
+ketotifen
+
+# Cancer
+tamoxifen
+anastrozole
+letrozole
+imatinib
+
+# Vitamins, minerals and stopping smoking
+folic acid
+cyanocobalamin
+nicotine
+varenicline

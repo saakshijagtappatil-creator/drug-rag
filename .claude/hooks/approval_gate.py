@@ -21,6 +21,7 @@ SHELLS = {"bash", "sh", "zsh"}
 GIT_OPTIONS_WITH_VALUE = {"-C", "-c", "--git-dir", "--work-tree"}
 RISKY_MAKE_TARGETS = {
     "migrate": "This changes the database schema.",
+    "migrate-undo": "This removes database tables and the data in them.",
     "load-full": "This starts the full data load.",
     "deploy": "This deploys the app.",
 }

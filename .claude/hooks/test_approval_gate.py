@@ -23,6 +23,7 @@ HOOK = Path(approval_gate.__file__)
         "uv run alembic upgrade head",
         "psql -c 'DROP TABLE labels'",
         "docker compose exec postgres psql -c 'drop table labels'",
+        "make migrate-undo",
         "make load-full",
         "make deploy",
         "docker compose down -v",

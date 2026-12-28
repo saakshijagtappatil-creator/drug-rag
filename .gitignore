@@ -26,3 +26,5 @@ next-env.d.ts
 .vscode/
 .claude/settings.local.json
 CLAUDE.local.md
+/backend/dagster_home/*
+!/backend/dagster_home/dagster.yaml
