@@ -1,13 +1,15 @@
 # The golden set: questions with answers taken from the loaded labels.
 #
-# A person checks every question before it counts. Scoring stops while `verified` is false.
+# A person approves every question before it counts. Scoring stops while `verified` is false.
+# Approved by the project owner on 2026-12-28, after each answer was compared with its label text.
+# No one with medical training has reviewed them.
 # Never change a question, or a pass mark, to make a test pass.
 #
 # facts   What a right answer must contain. "|" separates spellings that count as the same.
 # source  Where the label says so. Any one of several sources is enough.
 # A question without an answer is one the labels can't answer: the app must say "I don't know".
 
-verified = false
+verified = true
 
 [[question]]
 id = 1
