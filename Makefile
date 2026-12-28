@@ -1,5 +1,5 @@
 .PHONY: help setup up down api web migrate migrate-undo load-trial load load-status sample \
-	pick-labels dagster check check-backend check-frontend secrets
+	pick-labels dagster ask eval eval-search check check-backend check-frontend secrets
 
 help: ## Show the commands
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed 's/:.*##/ -/'
@@ -44,6 +44,17 @@ pick-labels: ## Choose the labels again after a change to drugs.txt
 
 dagster: ## Open the load pipeline on http://127.0.0.1:3001
 	cd backend && DAGSTER_HOME="$$PWD/dagster_home" uv run --group embed dagster dev -m app.ingest.pipeline -p 3001
+
+ask: ## Ask questions in the terminal. Needs Ollama and the model
+	cd backend && uv run --group embed python -m app.answers
+
+NAME ?= baseline
+
+eval: ## Score both models on the golden questions. NAME=... names the run
+	cd backend && uv run --group embed --group evals python -m app.evals $(NAME) $(OPTIONS)
+
+eval-search: ## Score only the search, which takes a few minutes
+	cd backend && uv run --group embed --group evals python -m app.evals $(NAME) --search-only $(OPTIONS)
 
 check: check-backend check-frontend ## Run every lint and test
 
