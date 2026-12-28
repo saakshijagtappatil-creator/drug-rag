@@ -1,0 +1,3 @@
+# Dagster keeps its run history in this folder. Only this file is in Git.
+telemetry:
+  enabled: false

@@ -4,7 +4,7 @@ Chat app that answers drug questions from public FDA label data, with citations.
 
 > This is a portfolio project. It does not give medical advice.
 
-**Status:** phase 0 of 7. The backend, front end and local services start. Search and chat come next. See the [plan](docs/plan.md) and [decisions](docs/decisions/).
+**Status:** phase 1 of 7. Drug labels load into Postgres, ready for search. Search and chat come next. See the [plan](docs/plan.md) and [decisions](docs/decisions/).
 
 ## Run it on a Mac
 
@@ -30,7 +30,25 @@ make web
 | App | http://localhost:3000 |
 | API docs | http://127.0.0.1:8000/docs |
 | Traces (Phoenix) | http://127.0.0.1:6006 |
-| Search dashboard (Qdrant) | http://127.0.0.1:6333/dashboard |
+| Load pipeline (Dagster), after `make dagster` | http://127.0.0.1:3001 |
+
+## Load the drug labels
+
+```bash
+make migrate      # create the tables
+make load-trial   # 10 drugs, then an estimate for the rest
+make load         # every label in backend/app/ingest/data/labels.csv
+make sample       # 10 labels in data/sample.md, to compare with DailyMed
+```
+
+The first load also downloads PyTorch and the BGE-M3 model, about 3 GB together. You can stop a load at any time and run it again: it carries on, and never makes duplicates. `make load-status` counts what is loaded and lists labels that failed.
+
+[drugs.txt](backend/app/ingest/data/drugs.txt) lists the drugs, and [labels.csv](backend/app/ingest/data/labels.csv) the labels chosen for them. How it works:
+
+```mermaid
+flowchart LR
+  A[labels.csv] --> B[Download from DailyMed] --> C[Split into sections] --> D[Cut into chunks] --> E[Add vectors with BGE-M3] --> F[(Postgres and pgvector)]
+```
 
 `make down` stops the services and keeps their data. `make check` runs every test. `make help` lists the rest.
 

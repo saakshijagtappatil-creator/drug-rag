@@ -50,7 +50,7 @@ flowchart TD
     API --> C{Answer cache<br/>same drug, dose, patient, role?}
     C -- yes --> S[Stored answer, no model call]
     C -- no --> A[LangGraph agent]
-    A --> Q[Qdrant search<br/>hybrid, rerank, role filter]
+    A --> Q[Postgres and pgvector<br/>hybrid, rerank, role filter]
     A --> T[openFDA tools<br/>recalls, adverse events]
     A --> M[LiteLLM gateway<br/>Ollama, or paid up to $3]
   end
@@ -67,7 +67,7 @@ Shared services: Postgres for state, audit and exact cache matches; Phoenix for 
 Repeated and similar questions reuse an earlier answer and its citations, which skips the model call. In drug questions, similar wording can need a different answer, so matching is strict.
 
 1. **Exact match:** the same normalized question returns the stored answer (Postgres).
-2. **Similar match:** a separate Qdrant collection finds close questions using BGE-M3, so no new service is needed.
+2. **Similar match:** a separate pgvector table finds close questions using BGE-M3, so no new service is needed.
 3. **Safety check:** a similar match is used only if drug, dose, route, patient group (such as child or pregnancy) and intent are all the same. Otherwise the question runs normally.
 
 - **Access:** entries are kept per role and permission set, so restricted answers don’t cross users.
@@ -82,7 +82,7 @@ Repeated and similar questions reuse an earlier answer and its citations, which 
 | Language and API | Python, FastAPI | Same language as the AI libraries, typed, streams answers | Django: more than needed |
 | Agent orchestration | LangGraph | Explicit state, checkpoints, pauses for human approval | Plain loops: you would rebuild all three |
 | Data pipeline | Dagster | Tracks each data version and where it came from, easy to run locally | Airflow: heavier to run |
-| Vector search | Qdrant | Keyword and vector search together, with role filters inside the query | pgvector: simpler, but more hybrid search work |
+| Vector search | pgvector, inside Postgres | One database for labels, vectors, keywords and access rules, and one query for all of them | Qdrant: hybrid search built in, but a second database to keep in step |
 | App data and checkpoints | Postgres | Threads, users, audit log and LangGraph checkpoints in one place | SQLite: weak with concurrent users |
 | Embeddings and reranker | BGE-M3, bge-reranker-v2-m3 | Free, local, handles both meaning and exact drug names | Paid embeddings: would use up the $3 |
 | Local model | Ollama with gemma4:26b or qwen3.8:27b | Both fit 32 GB; pick the winner on the golden set | Cloud free tiers: usage limits |
@@ -207,7 +207,7 @@ Create:
 2. The agents in .claude/agents/ exactly as the plan's Agents table describes, each with only the tools it needs.
 3. The skills spl-label-parsing, run-evals and access-control-tests in .claude/skills/.
 4. Hooks in .claude/settings.json that ask me before merges, pushes to main, migrations, the full data load and deployment.
-5. Docker Compose for Postgres, Qdrant and Phoenix (Ollama runs natively on macOS), a FastAPI health check, a Next.js page and CI.
+5. Docker Compose for Postgres with pgvector and Phoenix (Ollama runs natively on macOS), a FastAPI health check, a Next.js page and CI.
 
 Done when: the app starts, CI is green, and you have shown me that one hook blocks and asks.
 ```
@@ -217,7 +217,7 @@ Done when: the app starts, CI is green, and you have shown me that one hook bloc
 ```text
 Read CLAUDE.md and docs/plan.md. Do phase 1 only, using the data-coder agent. Plan first.
 
-Build a Dagster pipeline that loads about 300 common drugs from DailyMed, split by label section, with label version and source link. Embed with BGE-M3 into Qdrant. Group duplicate labels for the same ingredient. Show me the database schema before creating it. Make reruns safe (no duplicates).
+Build a Dagster pipeline that loads about 300 common drugs from DailyMed, split by label section, with label version and source link. Embed with BGE-M3 into pgvector. Group duplicate labels for the same ingredient. Show me the database schema before creating it. Make reruns safe (no duplicates).
 
 Done when: tests pass, and you show me 10 sample drugs with their sections next to the source links so I can check them.
 ```
@@ -257,7 +257,7 @@ Done when: two-role tests show no user can see another's threads or restricted d
 ```text
 Read CLAUDE.md and docs/plan.md, including the Answer cache section. Do phase 5 only, using retrieval-coder and qa. Plan first.
 
-Build exact matching in Postgres and similar matching in Qdrant, behind one interface so Redis could replace it later. Reuse a similar answer only when drug, dose, route, patient group, intent and permissions all match. Never cache recall or adverse event answers. Invalidate on label, model or prompt change.
+Build exact matching in Postgres and similar matching with pgvector, behind one interface so Redis could replace it later. Reuse a similar answer only when drug, dose, route, patient group, intent and permissions all match. Never cache recall or adverse event answers. Invalidate on label, model or prompt change.
 
 Done when: look-alike pairs (adult and child, two different doses, two similar drug names) all miss, and you report hit rate and time saved.
 ```

@@ -1,4 +1,5 @@
-.PHONY: help setup up down api web check check-backend check-frontend secrets
+.PHONY: help setup up down api web migrate migrate-undo load-trial load load-status sample \
+	pick-labels dagster check check-backend check-frontend secrets
 
 help: ## Show the commands
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed 's/:.*##/ -/'
@@ -8,8 +9,8 @@ setup: ## Install dependencies and turn on the secret check for commits
 	cd backend && uv sync
 	cd frontend && npm ci
 
-up: ## Start Postgres, Qdrant and Phoenix
-	docker compose up -d
+up: ## Start Postgres and Phoenix
+	docker compose up -d --remove-orphans
 
 down: ## Stop the services and keep their data
 	docker compose down
@@ -19,6 +20,30 @@ api: ## Run the backend on http://127.0.0.1:8000
 
 web: ## Run the front end on http://localhost:3000
 	cd frontend && npm run dev
+
+migrate: ## Create or update the database tables
+	cd backend && uv run alembic upgrade head
+
+migrate-undo: ## Undo the last change to the tables. This deletes the data in them
+	cd backend && uv run alembic downgrade -1
+
+load-trial: ## Load the first 10 drugs and estimate the time for all of them
+	cd backend && uv run --group embed python -m app.ingest load --drugs 10
+
+load: ## Load every label in backend/app/ingest/data/labels.csv
+	cd backend && uv run --group embed python -m app.ingest load
+
+load-status: ## Count what is in the database and list failed labels
+	cd backend && uv run python -m app.ingest status
+
+sample: ## Write 10 labels to data/sample.md, to compare with DailyMed
+	cd backend && uv run python -m app.ingest sample
+
+pick-labels: ## Choose the labels again after a change to drugs.txt
+	cd backend && uv run python -m app.ingest pick
+
+dagster: ## Open the load pipeline on http://127.0.0.1:3001
+	cd backend && DAGSTER_HOME="$$PWD/dagster_home" uv run --group embed dagster dev -m app.ingest.pipeline -p 3001
 
 check: check-backend check-frontend ## Run every lint and test
 

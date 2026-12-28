@@ -18,5 +18,6 @@ One pull request can change the API and the page that uses it. uv also installs 
 
 ## Consequences
 
+- Qdrant was later replaced by pgvector. See [decision 3](0003-one-database.md).
 - A new computer needs uv, Node and Docker.
 - The release in phase 7 still has to decide how to package the apps.

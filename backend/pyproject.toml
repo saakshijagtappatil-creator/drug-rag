@@ -4,13 +4,21 @@ version = "0.1.0"
 description = "API for answering drug questions from public FDA label data"
 requires-python = ">=3.13,<3.14"
 dependencies = [
+    "alembic>=1.20.1",
+    "defusedxml>=0.7.1",
     "fastapi>=0.169.1",
+    "httpx>=0.29.0",
+    "pgvector>=0.5.1",
+    "psycopg[binary]>=3.3.11",
     "pydantic-settings>=2.16.4",
+    "sqlalchemy>=2.1",
     "uvicorn[standard]>=0.58.0",
 ]
 
 [tool.uv]
 package = false
+# The "embed" group (PyTorch, about 1 GB) is only needed to create real embeddings.
+default-groups = ["dev", "pipeline"]
 
 [tool.ruff]
 line-length = 100
@@ -27,17 +35,30 @@ select = ["E", "F", "I", "B", "UP", "S", "SIM"]
 [tool.mypy]
 strict = true
 plugins = ["pydantic.mypy"]
-files = ["app", "tests"]
+files = ["app", "migrations", "tests"]
+mypy_path = ["tests"]
+explicit_package_bases = true
+
+[[tool.mypy.overrides]]
+module = ["sentence_transformers.*", "torch.*"]
+ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests", "../.claude/hooks"]
-pythonpath = [".", "../.claude/hooks"]
+pythonpath = [".", "tests", "../.claude/hooks"]
 addopts = "--import-mode=importlib"
 
 [dependency-groups]
 dev = [
-    "httpx>=0.29.0",
     "mypy>=2.5.0",
     "pytest>=9.2.0",
     "ruff>=0.17.8",
+    "types-defusedxml>=0.7.0.20261226",
+]
+embed = [
+    "sentence-transformers>=6.3.0",
+]
+pipeline = [
+    "dagster>=1.13.35",
+    "dagster-webserver>=1.13.35",
 ]

@@ -5,6 +5,7 @@ from pathlib import Path
 
 from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from sqlalchemy import URL
 
 ENV_FILE = Path(__file__).resolve().parents[2] / ".env"
 
@@ -18,11 +19,24 @@ class Settings(BaseSettings):
     postgres_user: str = "drugrag"
     postgres_password: SecretStr | None = None
     postgres_db: str = "drugrag"
-    qdrant_url: str = "http://127.0.0.1:6333"
+    postgres_host: str = "127.0.0.1"
+    postgres_port: int = 5432
     phoenix_url: str = "http://127.0.0.1:6006"
     ollama_url: str = "http://127.0.0.1:11434"
     openfda_api_key: SecretStr | None = None
     openrouter_api_key: SecretStr | None = None
+
+    def database_url(self) -> URL:
+        """The password stays hidden when this URL is printed."""
+        password = self.postgres_password.get_secret_value() if self.postgres_password else None
+        return URL.create(
+            "postgresql+psycopg",
+            username=self.postgres_user,
+            password=password,
+            host=self.postgres_host,
+            port=self.postgres_port,
+            database=self.postgres_db,
+        )
 
 
 @lru_cache

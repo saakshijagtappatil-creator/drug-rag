@@ -8,18 +8,19 @@ Read before working:
 @docs/plan.md
 
 ## Stack
-Python, FastAPI, LangGraph (thin wrapper), Dagster, Qdrant, Postgres, BGE-M3,
+Python, FastAPI, LangGraph (thin wrapper), Dagster, Postgres with pgvector, BGE-M3,
 bge-reranker-v2-m3, LiteLLM, Ollama, Arize Phoenix, pytest, Ragas, Next.js.
 Docker Compose for services. Ollama runs natively on macOS.
 
 ## Layout
-- `backend/`: FastAPI app and tests (uv). `frontend/`: Next.js app and tests (npm).
+- `backend/`: FastAPI app, label loading (`app/ingest`), tables (`app/db`, `migrations/`) and tests (uv). `frontend/`: Next.js app and tests (npm).
 - `docs/`: plan, context and `decisions/`. `.claude/`: agents, skills and the approval hook.
-- `docker-compose.yml`: Postgres, Qdrant and Phoenix, reachable from this computer only.
+- `docker-compose.yml`: Postgres (with pgvector) and Phoenix, reachable from this computer only.
 
 ## Commands
 - `make setup` once, then `make up`, `make api` and `make web`
 - `make check` runs every lint, type check, test and build. Run it before you finish.
+- `make migrate` updates the tables. `make load-trial` loads 10 drugs and `make load` all listed ones.
 - One backend test: `cd backend && uv run pytest tests/test_health.py`
 
 ## How to work
