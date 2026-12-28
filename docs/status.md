@@ -2,7 +2,7 @@
 
 Phase 2 is in progress (2026-12-28).
 
-Done: search, answers with citations (`make ask`), 60 draft golden questions, and the scoring command.
+Done: search, answers with citations (`make ask`), 80 draft golden questions, and the scoring command.
 
 Next, in this order:
 

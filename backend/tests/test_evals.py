@@ -51,6 +51,25 @@ def test_the_golden_set_is_complete_and_consistent() -> None:
         assert question.missing_facts(question.answer) == [], question.id
 
 
+def test_a_reworded_question_shares_the_answer_of_the_original() -> None:
+    golden = {question.id: question for question in read_golden().question}
+    reworded = [question for question in golden.values() if question.same_as is not None]
+    assert len(reworded) >= 20
+    for question in reworded:
+        original = golden[question.same_as or 0]
+        assert (question.answer, question.source) == (original.answer, original.source)
+        assert question.ask != original.ask
+
+
+def test_a_reworded_question_needs_a_real_original(tmp_path: Path) -> None:
+    file = tmp_path / "golden.toml"
+    file.write_text(
+        'verified = true\n[[question]]\nid = 1\ntype = "reworded"\nask = "?"\nsame_as = 9\n'
+    )
+    with pytest.raises(ValueError, match="original question"):
+        read_golden(file)
+
+
 @pytest.mark.parametrize(
     ("fact", "text", "found"),
     [
@@ -159,6 +178,7 @@ def test_a_full_run_is_scored_and_every_failure_is_listed(tmp_path: Path) -> Non
 
     report = write_report("test", GOLDEN, run.results, DRUGS)
     assert "again? Expected: 10 mg It said: Take 20 mg. (not found: 10 mg)" in report
+    assert "| fact (2) | 50% | 50% |" in report
     assert "patent? It said: It is cheap." in report
     assert "NOT supported: Take 20 mg." in report
 

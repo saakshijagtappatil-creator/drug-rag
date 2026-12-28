@@ -23,7 +23,7 @@ These checks can't prove an answer right. "10 mg" passes when the text says "10 
 
 ## Scoring
 
-- The golden set has 60 questions: 50 with an answer and a quote from the label, and 10 that the labels can't answer. A person checks them first, and scoring refuses to start until then.
+- The golden set has 80 questions. Fifty have an answer and a quote from the label, 10 can't be answered from the labels, and 20 repeat some of these the way people really type, with typos and brand names. A person checks them first, and scoring refuses to start until then.
 - A search counts as right when a chunk of the same drug holds the quote. Section numbers would break when a label changes.
 - Facts such as "4,000 mg" are checked by code. Whether claims are supported is judged with Ragas, by the model that did not write the answer. A small judge makes mistakes, so the report shows its reasons.
 - One large model is loaded at a time. Every step is saved, so a stopped run carries on.

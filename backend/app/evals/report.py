@@ -131,6 +131,7 @@ def write_report(name: str, golden: GoldenSet, results: Results, drugs: LabelDru
             "## Answers",
             _table(["Measure", *scores], [[title, *values] for title, values in rows]),
         ]
+    lines += ["## By type of question", _by_type(golden, results, models, drugs)]
     for model in models:
         lines += _answers_to_check(golden, results, model)
     lines += [
@@ -141,6 +142,22 @@ def write_report(name: str, golden: GoldenSet, results: Results, drugs: LabelDru
         f"- Models: {settings.embedder}, {settings.reranker}",
     ]
     return "\n\n".join(lines) + "\n"
+
+
+def _by_type(golden: GoldenSet, results: Results, models: list[str], drugs: LabelDrugs) -> str:
+    """Shows, for example, whether messy wording scores lower than neat wording."""
+    rows = []
+    for kind in dict.fromkeys(q.type for q in golden.question):
+        questions = [q for q in golden.question if q.type == kind and q.answerable]
+        if not questions:
+            continue
+        found = [
+            place_of_source(q, results.found[q.id].passages, drugs) is not None for q in questions
+        ]
+        facts = [_percent(share([_has_facts(q, results, m) for q in questions])) for m in models]
+        rows.append([f"{kind} ({len(questions)})", _percent(share(found)), *facts])
+    header = ["Type", "Right section found", *(f"Right facts, {model}" for model in models)]
+    return _table(header, rows)
 
 
 def _missed(question: Question) -> str:

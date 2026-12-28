@@ -36,6 +36,8 @@ class Question(BaseModel):
     answer: str = ""
     facts: list[str] = []
     source: list[Source] = []
+    # Another wording of this question. It takes the answer, facts and sources from it.
+    same_as: int | None = None
 
     @property
     def answerable(self) -> bool:
@@ -73,7 +75,15 @@ def read_golden(path: Path = GOLDEN_FILE) -> GoldenSet:
     ids = [question.id for question in golden.question]
     if len(set(ids)) != len(ids):
         raise ValueError("Two golden questions have the same id.")
+    originals = {q.id: q for q in golden.question if q.same_as is None}
     for question in golden.question:
+        if question.same_as is not None:
+            original = originals.get(question.same_as)
+            if original is None or question.answer or question.facts or question.source:
+                raise ValueError(f"Question {question.id} must only point to an original question.")
+            question.answer = original.answer
+            question.facts = original.facts
+            question.source = original.source
         if question.answerable != bool(question.source and question.facts):
             raise ValueError(f"Question {question.id} needs an answer, facts and a source.")
     return golden

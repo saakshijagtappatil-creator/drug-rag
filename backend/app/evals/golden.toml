@@ -753,3 +753,125 @@ ask = "Which pharmacies near me have Zepbound in stock?"
 id = 60
 type = "not in labels"
 ask = "How many people in the United States take metformin?"
+# The same questions, the way people really type them. The answer, facts and sources come from the
+# question named in `same_as`.
+
+[[question]]
+id = 61
+type = "reworded"
+ask = "how much januvia do i take a day"
+same_as = 1
+
+[[question]]
+id = 62
+type = "reworded"
+ask = "whats the most metformin you can have in a day, the regular tablets not extended release"
+same_as = 3
+
+[[question]]
+id = 63
+type = "reworded"
+ask = "my dad has really bad kidneys but isnt on dialysis, what crestor dose does the label say"
+same_as = 6
+
+[[question]]
+id = 64
+type = "reworded"
+ask = "who should get the smaller eliquis dose for afib"
+same_as = 7
+
+[[question]]
+id = 65
+type = "reworded"
+ask = "cold sore coming on, how much valtrex"
+same_as = 9
+
+[[question]]
+id = 66
+type = "reworded"
+ask = "diflucan for a yeast infection how many mg"
+same_as = 10
+
+[[question]]
+id = 67
+type = "reworded"
+ask = "my 8 year old has asthma, how much singulair"
+same_as = 14
+
+[[question]]
+id = 68
+type = "reworded"
+ask = "tamiflu dose for a grown up with the flu"
+same_as = 18
+
+[[question]]
+id = 69
+type = "reworded"
+ask = "im pregnant can i stay on arava"
+same_as = 26
+
+[[question]]
+id = 70
+type = "reworded"
+ask = "can i give linzess to my baby, shes 1"
+same_as = 27
+
+[[question]]
+id = 71
+type = "reworded"
+ask = "is it ok to mix zocor and gemfibrozil"
+same_as = 30
+
+[[question]]
+id = 72
+type = "reworded"
+ask = "i have epilepsy can i take wellbutrin sr"
+same_as = 34
+
+[[question]]
+id = 73
+type = "reworded"
+ask = "how much iv tylenol can an adult get in 24 hours"
+same_as = 36
+
+[[question]]
+id = 74
+type = "reworded"
+ask = "norvasc for a 10 year old with high blood pressure how much"
+same_as = 39
+
+[[question]]
+id = 75
+type = "reworded"
+ask = "highest trulicity dose for a teenager with diabetes"
+same_as = 43
+
+[[question]]
+id = 76
+type = "reworded"
+ask = "how long b4 sex do i take viagra"
+same_as = 46
+
+[[question]]
+id = 77
+type = "reworded"
+ask = "forgot my ozempic on sunday and its wednesday now, can i still take it"
+same_as = 47
+
+[[question]]
+id = 78
+type = "reworded"
+ask = "otc omeprazol for heartburn, how many days can i take it"
+same_as = 50
+
+[[question]]
+id = 79
+type = "reworded"
+ask = "how much is januvia without insurance"
+same_as = 51
+
+[[question]]
+id = 80
+type = "reworded"
+ask = "can i give my dog gabapentin and how much"
+same_as = 57
