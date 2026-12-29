@@ -1,0 +1,57 @@
+{
+ "meta": {
+  "last_updated": "2026-12-16",
+  "results": {
+   "skip": 0,
+   "limit": 5,
+   "total": 91
+  }
+ },
+ "results": [
+  {
+   "report_date": "20260708",
+   "classification": "Class II",
+   "status": "Ongoing",
+   "product_description": "Synjardy XR Tablets (empagliflozin and metformin hydrochloride extended-release tablets), 12.5/1000 mg, 60 Tablets per Bottle, Rx only, Distributed by: Boehringer Ingelheim Pharmaceuticals, Inc., Ridgefield, CT 06877 USA.  NDC: 00597-0300-45",
+   "reason_for_recall": "CGMP Deviations: An incorrect detergent was used and the required swab sampling was not performed on a production hopper that had previously been used for a different product.",
+   "recalling_firm": "Boehringer Ingelheim Pharmaceuticals, Inc.",
+   "recall_number": "D-0657-2026"
+  },
+  {
+   "report_date": "20250416",
+   "classification": "Class II",
+   "status": "Ongoing",
+   "product_description": "Metformin Hydrochloride Extended-Release Tablets 1000mg, 90-count bottle. Manufactured by: Glenmark Pharmaceuticals Limited, Pithampur, Madhya Pradesh 454775, India, Manufactured for: Glenmark Pharmaceuticals Inc. USA, Mahwah, NJ 07430. NDC 68462-521-90.",
+   "reason_for_recall": "CGMP Deviations",
+   "recalling_firm": "Glenmark Pharmaceuticals Inc., USA",
+   "recall_number": "D-0328-2025"
+  },
+  {
+   "report_date": "20250402",
+   "classification": "Class II",
+   "status": "Completed",
+   "product_description": "METFORMIN HYDROCHLORIDE EXTENDED- RELEASE 500MG, 180 TABLETS, Packaged BY: A-S Medication Solutions, Libertyville, IL 60048 NDC 50090-1494-3.",
+   "reason_for_recall": "Presence of Foreign Tablets/Capsules.",
+   "recalling_firm": "A-S Medication Solutions LLC",
+   "recall_number": "D-0292-2025"
+  },
+  {
+   "report_date": "20250115",
+   "classification": "Class II",
+   "status": "Terminated",
+   "product_description": "Metformin Hydrochloride Extended-Release Tablets, USP, 500 mg, 1000-count bottles, Rx Only, Manufactured by: Granules India Limited, Hyderabad- 500 081, India, Manufactured for: Quallent Pharmaceuticals Health LLC, Grand Cayman, Grand Cayman Islands, NDC 82009-117-10",
+   "reason_for_recall": "Presence of Foreign Tablets/Capsules: A Paracetamol 500 mg tablet was found in a 1000-count bottle of Metformin HCL ER Tablets USP, 500 mg.",
+   "recalling_firm": "Granules Pharmaceuticals Inc.",
+   "recall_number": "D-0192-2025"
+  },
+  {
+   "report_date": "20230315",
+   "classification": "Class II",
+   "status": "Terminated",
+   "product_description": "Metformin hydrochloride Extended-Release Tablets, 1000 mg, 60-count bottle, RX only, Manufactured by: Actavis Laboratories FL, Inc., Fort Lauderdale, FL 33314 USA, Distributed by: Actavis Pharma, Inc., Parsippany, NJ 07054 USA, NDC 00591-2720-60",
+   "reason_for_recall": "CGMP Deviations: Detection of N-Nitrosodimethylamine (NDMA) levels in excess of the Acceptable Daily Intake Limit.",
+   "recalling_firm": "Teva Pharmaceuticals USA Inc",
+   "recall_number": "D-0441-2023"
+  }
+ ]
+}

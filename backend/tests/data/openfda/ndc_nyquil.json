@@ -1,0 +1,830 @@
+{
+ "meta": {
+  "last_updated": "2026-12-28",
+  "results": {
+   "skip": 0,
+   "limit": 100,
+   "total": 67
+  }
+ },
+ "results": [
+  {
+   "brand_name": "Vicks DayQuil and Vicks NyQuil Cold and Flu",
+   "active_ingredients": null
+  },
+  {
+   "brand_name": "Vicks NyQuil ULTRA CONCENTRATED COLD and FLU",
+   "active_ingredients": [
+    {
+     "name": "DOXYLAMINE SUCCINATE",
+     "strength": "6.25 mg/1"
+    },
+    {
+     "name": "ACETAMINOPHEN",
+     "strength": "325 mg/1"
+    },
+    {
+     "name": "DEXTROMETHORPHAN HYDROBROMIDE",
+     "strength": "10 mg/1"
+    }
+   ]
+  },
+  {
+   "brand_name": "Vicks DayQuil NyQuil ULTRA CONCENTRATED COLD and FLU",
+   "active_ingredients": null
+  },
+  {
+   "brand_name": "Vicks NyQuil VapoCOOL COLD and FLU",
+   "active_ingredients": [
+    {
+     "name": "ACETAMINOPHEN",
+     "strength": "325 mg/1"
+    },
+    {
+     "name": "DOXYLAMINE SUCCINATE",
+     "strength": "6.25 mg/1"
+    },
+    {
+     "name": "DEXTROMETHORPHAN HYDROBROMIDE",
+     "strength": "10 mg/1"
+    }
+   ]
+  },
+  {
+   "brand_name": "Vicks NyQuil Kids BERRY COLD and COUGH plus RUNNY NOSE",
+   "active_ingredients": [
+    {
+     "name": "CHLORPHENIRAMINE MALEATE",
+     "strength": "2 mg/15mL"
+    },
+    {
+     "name": "DEXTROMETHORPHAN HYDROBROMIDE",
+     "strength": "15 mg/15mL"
+    }
+   ]
+  },
+  {
+   "brand_name": "Vicks DayQuil NyQuil BERRY Kids COLD and COUGH plus",
+   "active_ingredients": null
+  },
+  {
+   "brand_name": "Vicks DayQuil NyQuil HOT REMEDY RAPID RELIEF MULTI-SYMPTOM Cold and Flu plus Congestion",
+   "active_ingredients": null
+  },
+  {
+   "brand_name": "Vicks NyQuil HOT REMEDY RAPID RELIEF MULTI-SYMPTOM Cold and Flu plus Congestion",
+   "active_ingredients": [
+    {
+     "name": "PHENYLEPHRINE HYDROCHLORIDE",
+     "strength": "10 mg/5g"
+    },
+    {
+     "name": "ACETAMINOPHEN",
+     "strength": "650 mg/5g"
+    },
+    {
+     "name": "DIPHENHYDRAMINE HYDROCHLORIDE",
+     "strength": "25 mg/5g"
+    }
+   ]
+  },
+  {
+   "brand_name": "Vicks NyQuil HOT REMEDY Cold and Flu",
+   "active_ingredients": [
+    {
+     "name": "ACETAMINOPHEN",
+     "strength": "650 mg/1"
+    },
+    {
+     "name": "DIPHENHYDRAMINE HYDROCHLORIDE",
+     "strength": "25 mg/1"
+    }
+   ]
+  },
+  {
+   "brand_name": "Vicks NyQuil Cold and Flu",
+   "active_ingredients": [
+    {
+     "name": "ACETAMINOPHEN",
+     "strength": "650 mg/30mL"
+    },
+    {
+     "name": "DEXTROMETHORPHAN HYDROBROMIDE",
+     "strength": "30 mg/30mL"
+    },
+    {
+     "name": "DOXYLAMINE SUCCINATE",
+     "strength": "12.5 mg/30mL"
+    }
+   ]
+  },
+  {
+   "brand_name": "Vicks NyQuil Cold and Flu",
+   "active_ingredients": [
+    {
+     "name": "ACETAMINOPHEN",
+     "strength": "650 mg/30mL"
+    },
+    {
+     "name": "DEXTROMETHORPHAN HYDROBROMIDE",
+     "strength": "30 mg/30mL"
+    },
+    {
+     "name": "DOXYLAMINE SUCCINATE",
+     "strength": "12.5 mg/30mL"
+    }
+   ]
+  },
+  {
+   "brand_name": "Vicks DayQuil NyQuil HOT REMEDY Cold and Flu",
+   "active_ingredients": null
+  },
+  {
+   "brand_name": "NyQuil Severe Plus VapoCOOL Cold and Flu",
+   "active_ingredients": [
+    {
+     "name": "ACETAMINOPHEN",
+     "strength": "325 mg/1"
+    },
+    {
+     "name": "PHENYLEPHRINE HYDROCHLORIDE",
+     "strength": "5 mg/1"
+    },
+    {
+     "name": "DOXYLAMINE SUCCINATE",
+     "strength": "6.25 mg/1"
+    },
+    {
+     "name": "DEXTROMETHORPHAN HYDROBROMIDE",
+     "strength": "10 mg/1"
+    }
+   ]
+  },
+  {
+   "brand_name": "VICKS NyQuil SEVERE HONEY FLAVOR COLD and FLU",
+   "active_ingredients": [
+    {
+     "name": "ACETAMINOPHEN",
+     "strength": "325 mg/15mL"
+    },
+    {
+     "name": "PHENYLEPHRINE HYDROCHLORIDE",
+     "strength": "5 mg/15mL"
+    },
+    {
+     "name": "DEXTROMETHORPHAN HYDROBROMIDE",
+     "strength": "10 mg/15mL"
+    },
+    {
+     "name": "DOXYLAMINE SUCCINATE",
+     "strength": "6.25 mg/15mL"
+    }
+   ]
+  },
+  {
+   "brand_name": "VICKS DayQuil SEVERE NyQuil SEVERE HONEY FLAVOR COLD and FLU",
+   "active_ingredients": null
+  },
+  {
+   "brand_name": "Vicks NyQuil FOR PEOPLE WITH DIABETES COLD and FLU",
+   "active_ingredients": [
+    {
+     "name": "ACETAMINOPHEN",
+     "strength": "650 mg/30mL"
+    },
+    {
+     "name": "DEXTROMETHORPHAN HYDROBROMIDE",
+     "strength": "20 mg/30mL"
+    },
+    {
+     "name": "DOXYLAMINE SUCCINATE",
+     "strength": "12.5 mg/30mL"
+    }
+   ]
+  },
+  {
+   "brand_name": "Vicks DayQuil and Vicks NyQuil FOR PEOPLE WITH DIABETES COLD and FLU",
+   "active_ingredients": null
+  },
+  {
+   "brand_name": "NyQuil Cold and Flu w/VapoCOOL, 4ct, Travel BASIX",
+   "active_ingredients": [
+    {
+     "name": "DOXYLAMINE SUCCINATE",
+     "strength": "6.25 mg/1"
+    },
+    {
+     "name": "ACETAMINOPHEN",
+     "strength": "325 mg/1"
+    },
+    {
+     "name": "DEXTROMETHORPHAN HYDROBROMIDE",
+     "strength": "10 mg/1"
+    }
+   ]
+  },
+  {
+   "brand_name": "Vicks NyQuil Kids COLD and COUGH plus FEVER",
+   "active_ingredients": [
+    {
+     "name": "ACETAMINOPHEN",
+     "strength": "325 mg/15mL"
+    },
+    {
+     "name": "DEXTROMETHORPHAN HYDROBROMIDE",
+     "strength": "10 mg/15mL"
+    },
+    {
+     "name": "DOXYLAMINE SUCCINATE",
+     "strength": "6.25 mg/15mL"
+    }
+   ]
+  },
+  {
+   "brand_name": "Vicks NyQuil ELDERBERRY COLD and FLU",
+   "active_ingredients": [
+    {
+     "name": "ACETAMINOPHEN",
+     "strength": "325 mg/15mL"
+    },
+    {
+     "name": "DEXTROMETHORPHAN HYDROBROMIDE",
+     "strength": "10 mg/15mL"
+    },
+    {
+     "name": "DOXYLAMINE SUCCINATE",
+     "strength": "6.25 mg/15mL"
+    }
+   ]
+  },
+  {
+   "brand_name": "Vicks DayQuil and Vicks NyQuil ELDERBERRY COLD and FLU",
+   "active_ingredients": null
+  },
+  {
+   "brand_name": "NyQuil Severe Plus VapoCOOL Cold and Flu, TRAVEL BASIX",
+   "active_ingredients": [
+    {
+     "name": "ACETAMINOPHEN",
+     "strength": "325 mg/1"
+    },
+    {
+     "name": "PHENYLEPHRINE HYDROCHLORIDE",
+     "strength": "5 mg/1"
+    },
+    {
+     "name": "DOXYLAMINE SUCCINATE",
+     "strength": "6.25 mg/1"
+    },
+    {
+     "name": "DEXTROMETHORPHAN HYDROBROMIDE",
+     "strength": "10 mg/1"
+    }
+   ]
+  },
+  {
+   "brand_name": "Vicks NyQuil Alcohol Free Cold and Flu Nighttime Relief",
+   "active_ingredients": [
+    {
+     "name": "ACETAMINOPHEN",
+     "strength": "650 mg/30mL"
+    },
+    {
+     "name": "CHLORPHENIRAMINE MALEATE",
+     "strength": "4 mg/30mL"
+    },
+    {
+     "name": "DEXTROMETHORPHAN HYDROBROMIDE",
+     "strength": "30 mg/30mL"
+    }
+   ]
+  },
+  {
+   "brand_name": "VICKS NyQuil Kids FREE OF ARTIFICIAL DYES AND SUGAR COLD and COUGH plus RUNNY NOSE",
+   "active_ingredients": [
+    {
+     "name": "DIPHENHYDRAMINE HYDROCHLORIDE",
+     "strength": "12.5 mg/15mL"
+    }
+   ]
+  },
+  {
+   "brand_name": "Vicks DayQuil Kids and Vicks NyQuil Kids FREE OF ARTIFICIAL DYES and SUGAR COLD and COUGH plus",
+   "active_ingredients": null
+  },
+  {
+   "brand_name": "Vicks NyQuil Cold and Flu Nighttime Relief",
+   "active_ingredients": [
+    {
+     "name": "ACETAMINOPHEN",
+     "strength": "650 mg/30mL"
+    },
+    {
+     "name": "DEXTROMETHORPHAN HYDROBROMIDE",
+     "strength": "30 mg/30mL"
+    },
+    {
+     "name": "DOXYLAMINE SUCCINATE",
+     "strength": "12.5 mg/30mL"
+    }
+   ]
+  },
+  {
+   "brand_name": "VICKS DayQuil NyQuil SEVERE HONEY COLD and FLU",
+   "active_ingredients": null
+  },
+  {
+   "brand_name": "Vicks NyQuil Cold and Flu",
+   "active_ingredients": [
+    {
+     "name": "ACETAMINOPHEN",
+     "strength": "650 mg/30mL"
+    },
+    {
+     "name": "DEXTROMETHORPHAN HYDROBROMIDE",
+     "strength": "30 mg/30mL"
+    },
+    {
+     "name": "DOXYLAMINE SUCCINATE",
+     "strength": "12.5 mg/30mL"
+    }
+   ]
+  },
+  {
+   "brand_name": "Vicks DayQuil Kids and Vicks NyQuil Kids COLD and COUGH plus FEVER",
+   "active_ingredients": null
+  },
+  {
+   "brand_name": "Vicks NyQuil Kids ALLERGY",
+   "active_ingredients": [
+    {
+     "name": "DOXYLAMINE SUCCINATE",
+     "strength": "6.25 mg/15mL"
+    }
+   ]
+  },
+  {
+   "brand_name": "Vicks NyQuil ALLERGY",
+   "active_ingredients": [
+    {
+     "name": "DOXYLAMINE SUCCINATE",
+     "strength": "6.25 mg/15mL"
+    }
+   ]
+  },
+  {
+   "brand_name": "Vicks NyQuil Severe Honey Cold and Flu",
+   "active_ingredients": [
+    {
+     "name": "ACETAMINOPHEN",
+     "strength": "325 mg/15mL"
+    },
+    {
+     "name": "PHENYLEPHRINE HYDROCHLORIDE",
+     "strength": "5 mg/15mL"
+    },
+    {
+     "name": "DEXTROMETHORPHAN HYDROBROMIDE",
+     "strength": "10 mg/15mL"
+    },
+    {
+     "name": "DOXYLAMINE SUCCINATE",
+     "strength": "6.25 mg/15mL"
+    }
+   ]
+  },
+  {
+   "brand_name": "Vicks NyQuil HIGH BLOOD PRESSURE Cold and Flu",
+   "active_ingredients": [
+    {
+     "name": "ACETAMINOPHEN",
+     "strength": "650 mg/30mL"
+    },
+    {
+     "name": "DEXTROMETHORPHAN HYDROBROMIDE",
+     "strength": "30 mg/30mL"
+    },
+    {
+     "name": "DOXYLAMINE SUCCINATE",
+     "strength": "12.5 mg/30mL"
+    }
+   ]
+  },
+  {
+   "brand_name": "Vicks DayQuil and Vicks NyQuil HIGH BLOOD PRESSURE COLD and FLU",
+   "active_ingredients": null
+  },
+  {
+   "brand_name": "Vicks NyQuil HIGH BLOOD PRESSURE COLD and FLU",
+   "active_ingredients": [
+    {
+     "name": "DOXYLAMINE SUCCINATE",
+     "strength": "6.25 mg/1"
+    },
+    {
+     "name": "DEXTROMETHORPHAN HYDROBROMIDE",
+     "strength": "10 mg/1"
+    },
+    {
+     "name": "ACETAMINOPHEN",
+     "strength": "325 mg/1"
+    }
+   ]
+  },
+  {
+   "brand_name": "Vicks DayQuil NyQuil HIGH BLOOD PRESSURE COLD and FLU",
+   "active_ingredients": null
+  },
+  {
+   "brand_name": "Vicks NyQuil VapoCOOL COLD and FLU",
+   "active_ingredients": [
+    {
+     "name": "ACETAMINOPHEN",
+     "strength": "325 mg/1"
+    },
+    {
+     "name": "DOXYLAMINE SUCCINATE",
+     "strength": "6.25 mg/1"
+    },
+    {
+     "name": "DEXTROMETHORPHAN HYDROBROMIDE",
+     "strength": "10 mg/1"
+    }
+   ]
+  },
+  {
+   "brand_name": "Vicks NyQuil Kids Honey Cold Cough Congestion",
+   "active_ingredients": [
+    {
+     "name": "DEXTROMETHORPHAN HYDROBROMIDE",
+     "strength": "10 mg/15mL"
+    },
+    {
+     "name": "PHENYLEPHRINE HYDROCHLORIDE",
+     "strength": "5 mg/15mL"
+    },
+    {
+     "name": "DOXYLAMINE SUCCINATE",
+     "strength": "6.25 mg/15mL"
+    }
+   ]
+  },
+  {
+   "brand_name": "Vicks DayQuil and Nyquil VapoCOOL COLD and FLU",
+   "active_ingredients": null
+  },
+  {
+   "brand_name": "Vicks NyQuil VapoCOOL Severe COLD and FLU plus CONGESTION",
+   "active_ingredients": [
+    {
+     "name": "ACETAMINOPHEN",
+     "strength": "325 mg/1"
+    },
+    {
+     "name": "PHENYLEPHRINE HYDROCHLORIDE",
+     "strength": "5 mg/1"
+    },
+    {
+     "name": "DOXYLAMINE SUCCINATE",
+     "strength": "6.25 mg/1"
+    },
+    {
+     "name": "DEXTROMETHORPHAN HYDROBROMIDE",
+     "strength": "10 mg/1"
+    }
+   ]
+  },
+  {
+   "brand_name": "Vicks DayQuil and Nyquil VapoCOOL Severe COLD and FLU plus CONGESTION",
+   "active_ingredients": null
+  },
+  {
+   "brand_name": "Vicks NyQuil INTENSE FLU",
+   "active_ingredients": [
+    {
+     "name": "ACETAMINOPHEN",
+     "strength": "1000 mg/30mL"
+    },
+    {
+     "name": "DEXTROMETHORPHAN HYDROBROMIDE",
+     "strength": "30 mg/30mL"
+    },
+    {
+     "name": "DOXYLAMINE SUCCINATE",
+     "strength": "12.5 mg/30mL"
+    }
+   ]
+  },
+  {
+   "brand_name": "NyQuil VapoCOOL SEVERE COLD and FLU plus CONGESTION",
+   "active_ingredients": [
+    {
+     "name": "PHENYLEPHRINE HYDROCHLORIDE",
+     "strength": "10 mg/30mL"
+    },
+    {
+     "name": "DOXYLAMINE SUCCINATE",
+     "strength": "12.5 mg/30mL"
+    },
+    {
+     "name": "DEXTROMETHORPHAN HYDROBROMIDE",
+     "strength": "20 mg/30mL"
+    },
+    {
+     "name": "ACETAMINOPHEN",
+     "strength": "650 mg/30mL"
+    }
+   ]
+  },
+  {
+   "brand_name": "Vicks DayQuil and Vicks NyQuil INTENSE FLU",
+   "active_ingredients": null
+  },
+  {
+   "brand_name": "Vicks NyQuil Intense Flu Rapid Release LiquiCaps",
+   "active_ingredients": [
+    {
+     "name": "DEXTROMETHORPHAN HYDROBROMIDE",
+     "strength": "15 mg/1"
+    },
+    {
+     "name": "DOXYLAMINE SUCCINATE",
+     "strength": "6.25 mg/1"
+    },
+    {
+     "name": "ACETAMINOPHEN",
+     "strength": "500 mg/1"
+    }
+   ]
+  },
+  {
+   "brand_name": "DayQuil and NyQuil VapoCOOL SEVERE COLD and FLU plus CONGESTION",
+   "active_ingredients": null
+  },
+  {
+   "brand_name": "NyQuil Cold and Flu w/VapoCOOL, 4ct",
+   "active_ingredients": [
+    {
+     "name": "DOXYLAMINE SUCCINATE",
+     "strength": "6.25 mg/1"
+    },
+    {
+     "name": "ACETAMINOPHEN",
+     "strength": "325 mg/1"
+    },
+    {
+     "name": "DEXTROMETHORPHAN HYDROBROMIDE",
+     "strength": "10 mg/1"
+    }
+   ]
+  },
+  {
+   "brand_name": "Vicks DayQuil and Vicks NyQuil Intense Flu Rapid Release LiquiCaps",
+   "active_ingredients": null
+  },
+  {
+   "brand_name": "Vicks DayQuil Kids Honey and Vicks NyQuil Kids Honey COLD and COUGH plus",
+   "active_ingredients": null
+  },
+  {
+   "brand_name": "Vicks NyQuil COLD and FLU",
+   "active_ingredients": [
+    {
+     "name": "DEXTROMETHORPHAN HYDROBROMIDE",
+     "strength": "15 mg/1"
+    },
+    {
+     "name": "DOXYLAMINE SUCCINATE",
+     "strength": "6.25 mg/1"
+    },
+    {
+     "name": "ACETAMINOPHEN",
+     "strength": "325 mg/1"
+    }
+   ]
+  },
+  {
+   "brand_name": "Vicks DayQuil and Vicks NyQuil COLD and FLU",
+   "active_ingredients": null
+  },
+  {
+   "brand_name": "Vicks NyQuil-D COLD and SINUS plus SEVERE CONGESTION",
+   "active_ingredients": [
+    {
+     "name": "DOXYLAMINE SUCCINATE",
+     "strength": "6.25 mg/1"
+    },
+    {
+     "name": "ACETAMINOPHEN",
+     "strength": "500 mg/1"
+    },
+    {
+     "name": "DEXTROMETHORPHAN HYDROBROMIDE",
+     "strength": "15 mg/1"
+    },
+    {
+     "name": "PSEUDOEPHEDRINE HYDROCHLORIDE",
+     "strength": "30 mg/1"
+    }
+   ]
+  },
+  {
+   "brand_name": "Vicks DayQuil-D NyQuil-D COLD and SINUS plus SEVERE CONGESTION",
+   "active_ingredients": null
+  },
+  {
+   "brand_name": "Vicks NyQuil Cough DM plus Congestion",
+   "active_ingredients": [
+    {
+     "name": "PHENYLEPHRINE HYDROCHLORIDE",
+     "strength": "5 mg/15mL"
+    },
+    {
+     "name": "DEXTROMETHORPHAN HYDROBROMIDE",
+     "strength": "10 mg/15mL"
+    },
+    {
+     "name": "DOXYLAMINE SUCCINATE",
+     "strength": "6.25 mg/15mL"
+    }
+   ]
+  },
+  {
+   "brand_name": "Vicks NyQuil SINUS PAIN and HEADACHE",
+   "active_ingredients": [
+    {
+     "name": "ACETAMINOPHEN",
+     "strength": "325 mg/15mL"
+    },
+    {
+     "name": "DOXYLAMINE SUCCINATE",
+     "strength": "6.25 mg/15mL"
+    }
+   ]
+  },
+  {
+   "brand_name": "Vicks DayQuil and Vicks NyQuil Cold and Flu",
+   "active_ingredients": null
+  },
+  {
+   "brand_name": "NyQuil Severe Plus VapoCOOL Cold and Flu, CVP HEALTH",
+   "active_ingredients": [
+    {
+     "name": "ACETAMINOPHEN",
+     "strength": "325 mg/1"
+    },
+    {
+     "name": "PHENYLEPHRINE HYDROCHLORIDE",
+     "strength": "5 mg/1"
+    },
+    {
+     "name": "DOXYLAMINE SUCCINATE",
+     "strength": "6.25 mg/1"
+    },
+    {
+     "name": "DEXTROMETHORPHAN HYDROBROMIDE",
+     "strength": "10 mg/1"
+    }
+   ]
+  },
+  {
+   "brand_name": "Vicks DayQuil and Vicks NyQuil Severe Cold and Flu",
+   "active_ingredients": null
+  },
+  {
+   "brand_name": "Vicks NyQuil Allergy",
+   "active_ingredients": [
+    {
+     "name": "DOXYLAMINE SUCCINATE",
+     "strength": "6.25 mg/1"
+    }
+   ]
+  },
+  {
+   "brand_name": "NyQuil Cold and Flu w/VapoCOOL, 4ct, CVP HEALTH",
+   "active_ingredients": [
+    {
+     "name": "DOXYLAMINE SUCCINATE",
+     "strength": "6.25 mg/1"
+    },
+    {
+     "name": "ACETAMINOPHEN",
+     "strength": "325 mg/1"
+    },
+    {
+     "name": "DEXTROMETHORPHAN HYDROBROMIDE",
+     "strength": "10 mg/1"
+    }
+   ]
+  },
+  {
+   "brand_name": "Vicks NyQuil Severe Cold and Flu",
+   "active_ingredients": [
+    {
+     "name": "DEXTROMETHORPHAN HYDROBROMIDE",
+     "strength": "10 mg/1"
+    },
+    {
+     "name": "DOXYLAMINE SUCCINATE",
+     "strength": "6.25 mg/1"
+    },
+    {
+     "name": "PHENYLEPHRINE HYDROCHLORIDE",
+     "strength": "5 mg/1"
+    },
+    {
+     "name": "ACETAMINOPHEN",
+     "strength": "325 mg/1"
+    }
+   ]
+  },
+  {
+   "brand_name": "NyQuil Severe plus Vicks VapoCool Cold and Flu",
+   "active_ingredients": [
+    {
+     "name": "DEXTROMETHORPHAN HYDROBROMIDE",
+     "strength": "10 mg/1"
+    },
+    {
+     "name": "ACETAMINOPHEN",
+     "strength": "325 mg/1"
+    },
+    {
+     "name": "PHENYLEPHRINE HYDROCHLORIDE",
+     "strength": "5 mg/1"
+    },
+    {
+     "name": "DOXYLAMINE SUCCINATE",
+     "strength": "6.25 mg/1"
+    }
+   ]
+  },
+  {
+   "brand_name": "Vicks NyQuil Severe Cold and Flu",
+   "active_ingredients": [
+    {
+     "name": "ACETAMINOPHEN",
+     "strength": "650 mg/30mL"
+    },
+    {
+     "name": "DEXTROMETHORPHAN HYDROBROMIDE",
+     "strength": "20 mg/30mL"
+    },
+    {
+     "name": "DOXYLAMINE SUCCINATE",
+     "strength": "12.5 mg/30mL"
+    },
+    {
+     "name": "PHENYLEPHRINE HYDROCHLORIDE",
+     "strength": "10 mg/30mL"
+    }
+   ]
+  },
+  {
+   "brand_name": "Vicks DayQuil and Vicks NyQuil Severe Cold and Flu",
+   "active_ingredients": null
+  },
+  {
+   "brand_name": "Vicks NyQuil Severe Cold and Flu",
+   "active_ingredients": [
+    {
+     "name": "PHENYLEPHRINE HYDROCHLORIDE",
+     "strength": "10 mg/30mL"
+    },
+    {
+     "name": "DOXYLAMINE SUCCINATE",
+     "strength": "12.5 mg/30mL"
+    },
+    {
+     "name": "DEXTROMETHORPHAN HYDROBROMIDE",
+     "strength": "20 mg/30mL"
+    },
+    {
+     "name": "ACETAMINOPHEN",
+     "strength": "650 mg/30mL"
+    }
+   ]
+  },
+  {
+   "brand_name": "NyQuil Cold and Flu w/VapoCOOL, 4ct, Lil Drug Store",
+   "active_ingredients": [
+    {
+     "name": "DOXYLAMINE SUCCINATE",
+     "strength": "6.25 mg/1"
+    },
+    {
+     "name": "ACETAMINOPHEN",
+     "strength": "325 mg/1"
+    },
+    {
+     "name": "DEXTROMETHORPHAN HYDROBROMIDE",
+     "strength": "10 mg/1"
+    }
+   ]
+  },
+  {
+   "brand_name": "Vicks DayQuil Severe and Vicks NyQuil Severe Cold and Flu",
+   "active_ingredients": null
+  }
+ ]
+}

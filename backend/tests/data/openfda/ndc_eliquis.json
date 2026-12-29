@@ -1,0 +1,142 @@
+{
+ "meta": {
+  "last_updated": "2026-12-28",
+  "results": {
+   "skip": 0,
+   "limit": 100,
+   "total": 15
+  }
+ },
+ "results": [
+  {
+   "brand_name": "ELIQUIS",
+   "active_ingredients": [
+    {
+     "name": "APIXABAN",
+     "strength": "2.5 mg/1"
+    }
+   ]
+  },
+  {
+   "brand_name": "ELIQUIS",
+   "active_ingredients": [
+    {
+     "name": "APIXABAN",
+     "strength": "5 mg/1"
+    }
+   ]
+  },
+  {
+   "brand_name": "ELIQUIS",
+   "active_ingredients": [
+    {
+     "name": "APIXABAN",
+     "strength": "5 mg/1"
+    }
+   ]
+  },
+  {
+   "brand_name": "ELIQUIS",
+   "active_ingredients": [
+    {
+     "name": "APIXABAN",
+     "strength": ".5 mg/1"
+    }
+   ]
+  },
+  {
+   "brand_name": "ELIQUIS 30-Day Starter Pack",
+   "active_ingredients": null
+  },
+  {
+   "brand_name": "ELIQUIS",
+   "active_ingredients": [
+    {
+     "name": "APIXABAN",
+     "strength": "2.5 mg/1"
+    }
+   ]
+  },
+  {
+   "brand_name": "ELIQUIS",
+   "active_ingredients": [
+    {
+     "name": "APIXABAN",
+     "strength": "2.5 mg/1"
+    }
+   ]
+  },
+  {
+   "brand_name": "ELIQUIS",
+   "active_ingredients": [
+    {
+     "name": "APIXABAN",
+     "strength": "5 mg/1"
+    }
+   ]
+  },
+  {
+   "brand_name": "ELIQUIS",
+   "active_ingredients": [
+    {
+     "name": "APIXABAN",
+     "strength": "2.5 mg/1"
+    }
+   ]
+  },
+  {
+   "brand_name": "ELIQUIS",
+   "active_ingredients": [
+    {
+     "name": "APIXABAN",
+     "strength": "2.5 mg/1"
+    }
+   ]
+  },
+  {
+   "brand_name": "ELIQUIS",
+   "active_ingredients": [
+    {
+     "name": "APIXABAN",
+     "strength": "5 mg/1"
+    }
+   ]
+  },
+  {
+   "brand_name": "ELIQUIS",
+   "active_ingredients": [
+    {
+     "name": "APIXABAN",
+     "strength": "5 mg/1"
+    }
+   ]
+  },
+  {
+   "brand_name": "ELIQUIS SPRINKLE",
+   "active_ingredients": [
+    {
+     "name": "APIXABAN",
+     "strength": ".15 mg/1"
+    }
+   ]
+  },
+  {
+   "brand_name": "ELIQUIS",
+   "active_ingredients": [
+    {
+     "name": "APIXABAN",
+     "strength": "5 mg/1"
+    }
+   ]
+  },
+  {
+   "brand_name": "ELIQUIS",
+   "active_ingredients": [
+    {
+     "name": "APIXABAN",
+     "strength": "5 mg/1"
+    }
+   ]
+  }
+ ]
+}

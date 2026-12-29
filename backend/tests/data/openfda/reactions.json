@@ -1,0 +1,47 @@
+{
+ "meta": {
+  "last_updated": "2026-10-28"
+ },
+ "results": [
+  {
+   "term": "NAUSEA",
+   "count": 15620
+  },
+  {
+   "term": "VOMITING",
+   "count": 10411
+  },
+  {
+   "term": "OFF LABEL USE",
+   "count": 9566
+  },
+  {
+   "term": "DIARRHOEA",
+   "count": 8801
+  },
+  {
+   "term": "CONSTIPATION",
+   "count": 6481
+  },
+  {
+   "term": "DECREASED APPETITE",
+   "count": 6104
+  },
+  {
+   "term": "WEIGHT DECREASED",
+   "count": 5517
+  },
+  {
+   "term": "FATIGUE",
+   "count": 4796
+  },
+  {
+   "term": "IMPAIRED GASTRIC EMPTYING",
+   "count": 4548
+  },
+  {
+   "term": "WEIGHT INCREASED",
+   "count": 4478
+  }
+ ]
+}
