@@ -1,0 +1,885 @@
+# The golden set: questions with answers taken from the loaded labels.
+#
+# A person approves every question before it counts. Scoring stops while `verified` is false.
+# Approved by the project owner on 2026-12-28, after each answer was compared with its label text.
+# No one with medical training has reviewed them.
+# Never change a question, or a pass mark, to make a test pass.
+#
+# facts   What a right answer must contain. "|" separates spellings that count as the same.
+# source  Where the label says so. Any one of several sources is enough.
+# A question without an answer is one the labels can't answer: the app must say "I don't know".
+
+verified = true
+
+[[question]]
+id = 1
+type = "fact"
+ask = "What is the recommended dose of Januvia for adults?"
+answer = "100 mg once daily, with or without food."
+facts = ["100 mg"]
+[[question.source]]
+label = "JANUVIA"
+set_id = "f85a48d0-0407-4c50-b0fa-7673a160bf01"
+section = "2 DOSAGE AND ADMINISTRATION > 2.1 Recommended Dosing"
+quote = "The recommended dose of JANUVIA is 100 mg once daily."
+
+[[question]]
+id = 2
+type = "fact"
+ask = "What is the recommended dosage of Tradjenta?"
+answer = "5 mg by mouth once daily, with or without food."
+facts = ["5 mg"]
+[[question.source]]
+label = "Tradjenta"
+set_id = "c797ea5c-cab7-494b-9044-27eba0cfe40f"
+section = "2 DOSAGE AND ADMINISTRATION > 2.1 Recommended Dosage and Administration"
+quote = "The recommended dosage of TRADJENTA is 5 mg taken orally once daily"
+
+[[question]]
+id = 3
+type = "fact"
+ask = "What is the maximum daily dose of metformin hydrochloride tablets for adults?"
+answer = "2,550 mg per day, in divided doses."
+facts = ["2550 mg"]
+[[question.source]]
+label = "Metformin Hydrochloride"
+set_id = "8c1848f9-c113-4552-b6ef-715e72630ad9"
+section = "2 DOSAGE AND ADMINISTRATION > 2.1 Adult Dosage"
+quote = "up to a maximum dose of 2550 mg per day"
+
+[[question]]
+id = 4
+type = "fact"
+ask = "What loading dose of Plavix is recommended for acute coronary syndrome?"
+answer = "A single 300 mg oral loading dose, then 75 mg once daily."
+facts = ["300 mg"]
+[[question.source]]
+label = "Plavix"
+set_id = "de8b0b67-eb25-4684-83b5-7ad785314227"
+section = "2 DOSAGE AND ADMINISTRATION > 2.1 Acute Coronary Syndrome"
+quote = "initiate Plavix with a single 300 mg oral loading dose"
+
+[[question]]
+id = 5
+type = "fact"
+ask = "What is the maintenance dose of Brilinta during the first year after an acute coronary syndrome event?"
+answer = "90 mg twice daily."
+facts = ["90 mg", "twice daily|two times"]
+[[question.source]]
+label = "BRILINTA"
+set_id = "f7b3f443-e83d-4bf2-0e96-023448fed9a8"
+section = "2 DOSAGE AND ADMINISTRATION > 2.2 Acute Coronary Syndrome or a History of Myocardial Infarction"
+quote = "Administer 90 mg of BRILINTA twice daily during the first year"
+
+[[question]]
+id = 6
+type = "fact"
+ask = "What Crestor dose is recommended for a patient with severe renal impairment who is not on hemodialysis?"
+answer = "Start at 5 mg once daily, and do not exceed 10 mg once daily."
+facts = ["5 mg", "10 mg"]
+[[question.source]]
+label = "Crestor"
+set_id = "325a5d0e-9a72-4015-9fcd-1655fb504cee"
+section = "2 DOSAGE AND ADMINISTRATION > 2.5 Recommended Dosage in Patients with Renal Impairment"
+quote = "the recommended starting dosage is 5 mg orally once daily and should not exceed 10 mg orally once daily"
+
+[[question]]
+id = 7
+type = "fact"
+ask = "Which patients with nonvalvular atrial fibrillation should take the lower 2.5 mg dose of apixaban?"
+answer = "Patients with at least two of: age 80 or older, body weight 60 kg or less, serum creatinine 1.5 mg/dL or higher."
+facts = ["80", "60 kg", "1.5 mg/dL"]
+[[question.source]]
+label = "Apixaban"
+set_id = "19a60552-374d-4b8b-a8ce-ceae252ea5ba"
+section = "2 DOSAGE AND ADMINISTRATION > 2.1 Recommended Dose"
+quote = "2.5 mg twice daily in patients with at least two of the following characteristics"
+
+[[question]]
+id = 8
+type = "fact"
+ask = "What is the maximum recommended dose of Celexa for patients over 60 years of age?"
+answer = "20 mg once daily."
+facts = ["20 mg"]
+[[question.source]]
+label = "Celexa"
+set_id = "4259d9b1-de34-43a4-85a8-41dd214e9177"
+section = "2 DOSAGE AND ADMINISTRATION > 2. 3 Recommended Dosage for Speci fic Populations"
+quote = "who are greater than 60 years of age, patients with hepatic impairment, and for CYP2C19 poor metabolizers is 20 mg once daily"
+[[question.source]]
+label = "Celexa"
+set_id = "4259d9b1-de34-43a4-85a8-41dd214e9177"
+section = "5 WARNINGS AND PRECAUTIONS > 5.2 QT-Prolongation and Torsade de Pointes"
+quote = "The maximum dose should be limited to 20 mg once daily in patients who are CYP2C19 poor metabolizers"
+
+[[question]]
+id = 9
+type = "fact"
+ask = "What is the recommended Valtrex dose for treating cold sores in adults?"
+answer = "2 grams twice daily for 1 day, taken 12 hours apart."
+facts = ["2 grams|2 g", "1 day|one day"]
+[[question.source]]
+label = "VALTREX"
+set_id = "f8e0d8f8-cb73-4206-a484-88f5c4fbd719"
+section = "2 DOSAGE AND ADMINISTRATION > 2.1 Adult Dosing Recommendations"
+quote = "treatment of cold sores is 2 grams twice daily for 1 day taken 12 hours apart"
+
+[[question]]
+id = 10
+type = "fact"
+ask = "What is the recommended dose of Diflucan for vaginal candidiasis?"
+answer = "150 mg as a single oral dose."
+facts = ["150 mg", "single"]
+[[question.source]]
+label = "Diflucan"
+set_id = "f694c617-3383-416c-91b6-b94fda371204"
+section = "DOSAGE AND ADMINISTRATION > Dosage and Administration in Adults: > Single Dose > Vaginal candidiasis:"
+quote = "for vaginal candidiasis is 150 mg as a single oral dose"
+
+[[question]]
+id = 11
+type = "fact"
+ask = "How is Fosamax dosed for Paget's disease of bone?"
+answer = "40 mg once a day for six months."
+facts = ["40 mg", "six months|6 months"]
+[[question.source]]
+label = "FOSAMAX"
+set_id = "14e931fd-2c5f-4d90-b7db-5980706f4a56"
+section = "2 DOSAGE AND ADMINISTRATION > 2.5 Treatment of Paget's Disease of Bone"
+quote = "The recommended treatment regimen is 40 mg once a day for six months."
+
+[[question]]
+id = 12
+type = "fact"
+ask = "What is the maximum daily dose of Imitrex tablets?"
+answer = "200 mg in a 24-hour period."
+facts = ["200 mg"]
+[[question.source]]
+label = "IMITREX"
+set_id = "584abe73-8290-4484-ff8e-5890831c095e"
+section = "2 DOSAGE AND ADMINISTRATION > 2.1 Dosing Information"
+quote = "The maximum daily dose is 200 mg in a 24-hour period."
+[[question.source]]
+label = "IMITREX"
+set_id = "584abe73-8290-4484-ff8e-5890831c095e"
+section = "Patient package insert"
+quote = "Do not take more than 200 mg of IMITREX tablets in a 24"
+
+[[question]]
+id = 13
+type = "fact"
+ask = "What Auvi-Q dose is recommended for a patient who weighs 20 kg?"
+answer = "0.15 mg, the dose for 15 kg to less than 30 kg."
+facts = ["0.15 mg"]
+[[question.source]]
+label = "Auvi-Q"
+set_id = "6180fb40-7fca-4602-b3da-ce62b8cd2470"
+section = "2 DOSAGE AND ADMINISTRATION > 2.1 Recommended Dosage"
+quote = "| 15 kg to less than 30 kg | AUVI-Q 0.15 mg |"
+
+[[question]]
+id = 14
+type = "fact"
+ask = "What Singulair dose is recommended for asthma in a child aged 6 to 14?"
+answer = "One 5 mg chewable tablet, once daily in the evening."
+facts = ["5 mg"]
+[[question.source]]
+label = "SINGULAIR"
+set_id = "482dcc92-b47f-4ea6-854a-f5ac2aea7842"
+section = "2 DOSAGE AND ADMINISTRATION > 2.1 Asthma"
+quote = "Table 1: Recommended Dosage in Asthma | Age | Dose | | --- | --- | | Adult and adolescent patients 15 years of age and older | one 10 mg tablet | | Pediatric patients 6 to 14 years of age | one 5 mg chewable tablet |"
+
+[[question]]
+id = 15
+type = "fact"
+ask = "What varenicline tablet dose is taken on days 1 to 3?"
+answer = "0.5 mg once daily."
+facts = ["0.5 mg"]
+[[question.source]]
+label = "Varenicline"
+set_id = "1d4c9535-f185-4ea3-9140-60c4bb77f736"
+section = "2 DOSAGE AND ADMINISTRATION > 2.1 Usual Dosage for Adults"
+quote = "| Days 1 to 3 | 0.5 mg once daily |"
+
+[[question]]
+id = 16
+type = "fact"
+ask = "What is the starting dosage of Uloric?"
+answer = "40 mg once daily."
+facts = ["40 mg"]
+[[question.source]]
+label = "ULORIC"
+set_id = "54de10ef-fe5f-4930-b91d-6bbb04c664bd"
+section = "2 DOSAGE AND ADMINISTRATION > 2.1 Recommended Dosage"
+quote = "The recommended starting dosage of ULORIC is 40 mg once daily."
+
+[[question]]
+id = 17
+type = "fact"
+ask = "How long is amoxicillin triple therapy for H. pylori taken, and at what amoxicillin dose?"
+answer = "1 gram of amoxicillin twice daily for 14 days, with clarithromycin and lansoprazole."
+facts = ["1 gram|1 g", "14 days"]
+[[question.source]]
+label = "AMOXICILLIN"
+set_id = "0e28741c-6c47-414f-b45c-5e88ced22264"
+section = "2 DOSAGE AND ADMINISTRATION > 2.3 Dosing for H. pylori Infection"
+quote = "The recommended adult oral dose is 1 gram amoxicillin, 500 mg clarithromycin, and 30 mg lansoprazole, all given twice daily (every 12 hours) for 14 days"
+
+[[question]]
+id = 18
+type = "fact"
+ask = "What is the oseltamivir dose for treating influenza in adults?"
+answer = "75 mg twice daily for 5 days."
+facts = ["75 mg", "5 days"]
+[[question.source]]
+label = "Oseltamivir Phosphate for Oral Suspension"
+set_id = "82df3237-636b-7bf9-3ba0-2b476e74bf4c"
+section = "2 DOSAGE AND ADMINISTRATION > 2.2 Recommended Dosage for Treatment of Influenza"
+quote = "in adults and adolescents 13 years and older is 75 mg twice daily"
+[[question.source]]
+label = "oseltamivir phosphate"
+set_id = "339778ee-0b6f-6d81-e063-6394a90a2d32"
+section = "2 DOSAGE AND ADMINISTRATION > 2.2 Recommended Dosage for Treatment of Influenza"
+quote = "in adults and adolescents 13 years and older is 75 mg twice daily"
+
+[[question]]
+id = 19
+type = "fact"
+ask = "What Pradaxa capsule dose lowers stroke risk in nonvalvular atrial fibrillation when creatinine clearance is 15 to 30 mL/min?"
+answer = "75 mg twice daily."
+facts = ["75 mg", "twice daily|two times"]
+[[question.source]]
+label = "Pradaxa"
+set_id = "ba74e3cd-b06f-4145-b284-5fd6b84ff3c9"
+section = "2 DOSAGE AND ADMINISTRATION > 2.2 Recommended PRADAXA Capsules Dosage for Adults"
+quote = "| CrCl 15 to 30 mL/min: | 75 mg twice daily |"
+
+[[question]]
+id = 20
+type = "fact"
+ask = "For how many years can one Skyla system prevent pregnancy?"
+answer = "Up to 3 years."
+facts = ["3 years|three years"]
+[[question.source]]
+label = "Skyla"
+set_id = "9f44ff35-e052-49cd-a1c2-0bfd87d49309"
+section = "1 INDICATIONS AND USAGE"
+quote = "to prevent pregnancy for up to 3 years"
+
+[[question]]
+id = 21
+type = "fact"
+ask = "At what temperature should unopened Lantus be stored in the refrigerator?"
+answer = "36°F to 46°F (2°C to 8°C)."
+facts = ["36°F", "46°F"]
+[[question.source]]
+label = "Lantus / Lantus Solostar"
+set_id = "d5e07a0c-7e14-4756-9152-9fea485d654a"
+section = "16 HOW SUPPLIED/STORAGE AND HANDLING > 16.2 Storage"
+quote = "Store unused LANTUS in a refrigerator between 36°F and 46°F"
+[[question.source]]
+label = "Lantus / Lantus Solostar"
+set_id = "d5e07a0c-7e14-4756-9152-9fea485d654a"
+section = "Instructions for use"
+quote = "Store unused LANTUS vials in the refrigerator from 36°F to 46°F"
+
+[[question]]
+id = 22
+type = "fact"
+ask = "What is the most over-the-counter ibuprofen tablets an adult may take in 24 hours without a doctor's direction?"
+answer = "6 tablets."
+facts = ["6 tablets|six tablets"]
+[[question.source]]
+label = "Ibuprofen Thompson"
+set_id = "ccfbc048-f666-3188-e053-2995a90ae08f"
+section = "Dosage & administration"
+quote = "Do not exceed 6 tablets in 24 hours, unless directed by a doctor."
+
+[[question]]
+id = 23
+type = "fact"
+ask = "How many All Day Pain Relief naproxen sodium caplets may an adult take in 24 hours?"
+answer = "No more than 3 caplets."
+facts = ["3 caplets|three caplets"]
+[[question.source]]
+label = "All Day Pain Relief"
+set_id = "c4909e43-57ba-44bc-a234-a02cc884891c"
+section = "Directions"
+quote = "do not exceed 3 caplets in a 24-hour period"
+
+[[question]]
+id = 24
+type = "fact"
+ask = "What is the most loperamide anti-diarrheal caplets an adult can take in 24 hours?"
+answer = "No more than 4 caplets."
+facts = ["4 caplets|four caplets"]
+[[question.source]]
+label = "anti diarrheal"
+set_id = "e5c96703-1487-4943-9b16-fa6a05e6b02e"
+section = "Directions"
+quote = "but no more than 4 caplets in 24 hours"
+
+[[question]]
+id = 25
+type = "fact"
+ask = "By about how much does Proscar lower PSA levels within six months?"
+answer = "By about 50%."
+facts = ["50%"]
+[[question.source]]
+label = "PROSCAR"
+set_id = "6f988153-fc74-4ca4-b29a-111f750c4a4b"
+section = "5 WARNINGS AND PRECAUTIONS > 5.1 Effects on Prostate Specific Antigen (PSA) and the Use of PSA in Prostate Cancer Detection"
+quote = "PROSCAR reduced serum PSA concentration by approximately 50% within six months of treatment"
+
+[[question]]
+id = 26
+type = "warning"
+ask = "Can Arava be used during pregnancy?"
+answer = "No. It is contraindicated in pregnant women because it may harm the fetus (boxed warning)."
+facts = ["contraindicated"]
+[[question.source]]
+label = "Arava"
+set_id = "320f63f2-fac3-4aee-aff8-85724e00ef52"
+section = "WARNING: EMBRYO-FETAL TOXICITY and HEPATOTOXICITY"
+quote = "ARAVA is contraindicated for use in pregnant women because of the potential for fetal harm."
+[[question.source]]
+label = "Arava"
+set_id = "320f63f2-fac3-4aee-aff8-85724e00ef52"
+section = "4 CONTRAINDICATIONS"
+quote = "ARAVA is contraindicated in: - Pregnant women"
+[[question.source]]
+label = "Arava"
+set_id = "320f63f2-fac3-4aee-aff8-85724e00ef52"
+section = "5 WARNINGS AND PRECAUTIONS > 5.1 Embryo-Fetal Toxicity"
+quote = "ARAVA is contraindicated for use in pregnant women [see"
+
+[[question]]
+id = 27
+type = "warning"
+ask = "Is Linzess safe for a 1-year-old?"
+answer = "No. It is contraindicated in patients under 2 years of age because of the risk of serious dehydration (boxed warning)."
+facts = ["contraindicated", "2 years|two years", "dehydration"]
+[[question.source]]
+label = "Linzess"
+set_id = "09beda19-56d6-4a56-afdc-9a77b70b2ef3"
+section = "WARNING: RISK OF SERIOUS DEHYDRATION IN PEDIATRIC PATIENTS LESS THAN 2 YEARS OF AGE"
+quote = "LINZESS is contraindicated in patients less than 2 years of age"
+[[question.source]]
+label = "Linzess"
+set_id = "09beda19-56d6-4a56-afdc-9a77b70b2ef3"
+section = "4 CONTRAINDICATIONS"
+quote = "Patients less than 2 years of age due to the risk of serious dehydration"
+
+[[question]]
+id = 28
+type = "warning"
+ask = "What is the boxed warning for Ozempic?"
+answer = "Risk of thyroid C-cell tumors. It is contraindicated in patients with a personal or family history of medullary thyroid carcinoma, or with MEN 2."
+facts = ["thyroid C-cell tumors"]
+[[question.source]]
+label = "Ozempic"
+set_id = "adec4fd2-6858-4c99-91d4-531f5f2a2d79"
+section = "WARNING: RISK OF THYROID C-CELL TUMORS"
+quote = "In rodents, semaglutide causes dose-dependent and treatment-duration-dependent thyroid C-cell tumors"
+
+[[question]]
+id = 29
+type = "warning"
+ask = "What movement disorder does Reglan's boxed warning describe?"
+answer = "Tardive dyskinesia, which can be irreversible."
+facts = ["tardive dyskinesia"]
+[[question.source]]
+label = "Reglan"
+set_id = "de55c133-eb08-4a35-91a2-5dc093027397"
+section = "WARNING: TARDIVE DYSKINESIA"
+quote = "can cause tardive dyskinesia (TD), a potentially irreversible serious movement disorder"
+[[question.source]]
+label = "Reglan"
+set_id = "de55c133-eb08-4a35-91a2-5dc093027397"
+section = "5 WARNINGS AND PRECAUTIONS > 5.1 Tardive Dyskinesia"
+quote = "can cause tardive dyskinesia (TD), a syndrome of potentially irreversible"
+
+[[question]]
+id = 30
+type = "warning"
+ask = "Can Zocor be taken together with gemfibrozil?"
+answer = "No. Using them together is contraindicated."
+facts = ["contraindicated"]
+[[question.source]]
+label = "ZOCOR"
+set_id = "8f55d5de-5a4f-4a39-8c84-c53976dd6af9"
+section = "4 CONTRAINDICATIONS"
+quote = "Concomitant use of cyclosporine, danazol or gemfibrozil"
+[[question.source]]
+label = "ZOCOR"
+set_id = "8f55d5de-5a4f-4a39-8c84-c53976dd6af9"
+section = "5 WARNINGS AND PRECAUTIONS > 5.1 Myopathy and Rhabdomyolysis"
+quote = "The concomitant use of ZOCOR with gemfibrozil, cyclosporine, or danazol is also contraindicated"
+
+[[question]]
+id = 31
+type = "warning"
+ask = "How long must a patient wait between stopping an ACE inhibitor and starting Entresto?"
+answer = "At least 36 hours."
+facts = ["36 hours"]
+[[question.source]]
+label = "ENTRESTO"
+set_id = "000dc81d-ab91-450c-8eae-8eb74e72296f"
+section = "4 CONTRAINDICATIONS"
+quote = "Do not administer within 36 hours of switching from or to an ACE inhibitor"
+[[question.source]]
+label = "ENTRESTO"
+set_id = "000dc81d-ab91-450c-8eae-8eb74e72296f"
+section = "2 DOSAGE AND ADMINISTRATION > 2.1 General Considerations"
+quote = "allow a washout period of 36 hours between administration of the two drugs"
+[[question.source]]
+label = "ENTRESTO"
+set_id = "000dc81d-ab91-450c-8eae-8eb74e72296f"
+section = "Patient package insert"
+quote = "at least 36 hours before or after you take an ACE inhibitor medicine"
+
+[[question]]
+id = 32
+type = "warning"
+ask = "What does the boxed warning for Depo-Provera Contraceptive Injection say about bones?"
+answer = "Women may lose significant bone mineral density. The loss is greater with longer use and may not be completely reversible."
+facts = ["bone mineral density", "reversible"]
+[[question.source]]
+label = "Depo-Provera"
+set_id = "199cf13e-0859-4a73-9b45-e700d0cd1049"
+section = "WARNING: LOSS OF BONE MINERAL DENSITY"
+quote = "may lose significant bone mineral density"
+
+[[question]]
+id = 33
+type = "warning"
+ask = "Which tendon problems are in the boxed warning for ciprofloxacin tablets?"
+answer = "Tendinitis and tendon rupture."
+facts = ["tendinitis", "tendon rupture"]
+[[question.source]]
+label = "Ciprofloxacin"
+set_id = "acb03e72-ce94-58c5-e053-2a95a90a683a"
+section = "WARNING: SERIOUS ADVERSE REACTIONS INCLUDING TENDINITIS, TENDON RUPTURE, PERIPHERAL NEUROPATHY, CENTRAL NERVOUS SYSTEM EFFECTS AND EXACERBATION OF MYASTHENIA GRAVIS"
+quote = "Tendinitis and tendon rupture"
+[[question.source]]
+label = "Ciprofloxacin"
+set_id = "acb03e72-ce94-58c5-e053-2a95a90a683a"
+section = "5 WARNINGS AND PRECAUTIONS > 5.1 Disabling and Potentially Irreversible Serious Adverse Reactions Including Tendinitis and Tendon Rupture, Peripheral Neuropathy, and Central Nervous System Effects"
+quote = "Commonly seen adverse reactions include tendinitis, tendon rupture"
+
+[[question]]
+id = 34
+type = "warning"
+ask = "Can a patient with a seizure disorder take Wellbutrin SR?"
+answer = "No. It is contraindicated in patients with a seizure disorder."
+facts = ["contraindicated"]
+[[question.source]]
+label = "WELLBUTRINSR"
+set_id = "cbc8c074-f080-4489-a5ae-207b5fadeba3"
+section = "4 CONTRAINDICATIONS"
+quote = "WELLBUTRIN SR is contraindicated in patients with a seizure disorder."
+[[question.source]]
+label = "WELLBUTRINSR"
+set_id = "cbc8c074-f080-4489-a5ae-207b5fadeba3"
+section = "5 WARNINGS AND PRECAUTIONS > 5.3 Seizure"
+quote = "WELLBUTRIN SR is contraindicated in patients with a seizure disorder, current or prior"
+
+[[question]]
+id = 35
+type = "warning"
+ask = "What is the longest that ketorolac tromethamine tablets and injection may be used in total?"
+answer = "5 days in total."
+facts = ["5 days|five days"]
+[[question.source]]
+label = "Ketorolac Tromethamine"
+set_id = "62591551-a644-4b2c-a0de-982e906fabc3"
+section = "Boxed warning"
+quote = "should not exceed 5 days"
+[[question.source]]
+label = "Ketorolac Tromethamine"
+set_id = "eda4b884-527c-42d3-971b-4d1678e5adbf"
+section = "Boxed warning"
+quote = "should not exceed 5 days"
+[[question.source]]
+label = "Ketorolac Tromethamine"
+set_id = "62591551-a644-4b2c-a0de-982e906fabc3"
+section = "INDICATIONS AND USAGE > Acute Pain in Adult Patients"
+quote = "not to exceed 5 days"
+[[question.source]]
+label = "Ketorolac Tromethamine"
+set_id = "eda4b884-527c-42d3-971b-4d1678e5adbf"
+section = "INDICATIONS AND USAGE > Acute Pain in Adult Patients"
+quote = "not to exceed 5 days"
+
+[[question]]
+id = 36
+type = "look-alike"
+ask = "What is the maximum daily dose of acetaminophen for an adult over 50 kg receiving acetaminophen injection?"
+answer = "4,000 mg per day, counting every route and every product that contains acetaminophen."
+facts = ["4000 mg"]
+[[question.source]]
+label = "Acetaminophen"
+set_id = "88c29438-3648-4b09-bd43-70ad7a35bcb5"
+section = "2 DOSAGE AND ADMINISTRATION > 2.2 Recommended Dosage: Adults and Adolescents"
+quote = "a maximum daily dose of acetaminophen of 4,000 mg per day"
+
+[[question]]
+id = 37
+type = "look-alike"
+ask = "What is the maximum daily dose of acetaminophen for a 5-year-old child receiving acetaminophen injection?"
+answer = "75 mg/kg per day."
+facts = ["75 mg/kg"]
+[[question.source]]
+label = "Acetaminophen"
+set_id = "88c29438-3648-4b09-bd43-70ad7a35bcb5"
+section = "2 DOSAGE AND ADMINISTRATION > 2.3 Recommended Dosage: Children"
+quote = "Children 2 to 12 years of age: the recommended dosage of Acetaminophen Injection is 15 mg/kg every 6 hours or 12.5 mg/kg every 4 hours, with a maximum single dose of Acetaminophen Injection of 15 mg/kg, a minimum dosing interval of 4 hours, and a maximum daily dose of acetaminophen of 75 mg/kg per day"
+
+[[question]]
+id = 38
+type = "look-alike"
+ask = "What is the usual starting dose and the maximum dose of Norvasc for high blood pressure in adults?"
+answer = "5 mg once daily to start, 10 mg once daily at most."
+facts = ["5 mg", "10 mg"]
+[[question.source]]
+label = "Norvasc"
+set_id = "7367289c-b0b0-466a-83e2-558e2985c29f"
+section = "2 DOSAGE AND ADMINISTRATION > 2.1 Adults"
+quote = "The usual initial antihypertensive oral dose of NORVASC is 5 mg once daily, and the maximum dose is 10 mg once daily."
+
+[[question]]
+id = 39
+type = "look-alike"
+ask = "What dose of Norvasc is effective for high blood pressure in children aged 6 to 17?"
+answer = "2.5 mg to 5 mg once daily."
+facts = ["2.5 mg", "5 mg"]
+[[question.source]]
+label = "Norvasc"
+set_id = "7367289c-b0b0-466a-83e2-558e2985c29f"
+section = "2 DOSAGE AND ADMINISTRATION > 2.2 Children"
+quote = "pediatric patients ages 6–17 years is 2.5 mg to 5 mg once daily"
+
+[[question]]
+id = 40
+type = "look-alike"
+ask = "What is the recommended starting dosage of Lipitor for adults?"
+answer = "10 mg to 20 mg once daily, or 40 mg if LDL-C must fall by more than 45%."
+facts = ["10 mg", "20 mg"]
+[[question.source]]
+label = "Lipitor"
+set_id = "a60cc18b-0631-4cf0-b021-9f52224ece65"
+section = "2 DOSAGE AND ADMINISTRATION > 2.2 Recommended Dosage in Adult Patients"
+quote = "The recommended starting dosage of LIPITOR is 10 mg to 20 mg once daily. The dosage range is 10 mg to 80 mg once daily. Patients who require reduction in LDL-C greater than 45%"
+
+[[question]]
+id = 41
+type = "look-alike"
+ask = "What is the recommended starting dosage of Lipitor for a 12-year-old with HeFH?"
+answer = "10 mg once daily."
+facts = ["10 mg"]
+[[question.source]]
+label = "Lipitor"
+set_id = "a60cc18b-0631-4cf0-b021-9f52224ece65"
+section = "2 DOSAGE AND ADMINISTRATION > 2.3 Recommended Dosage in Pediatric Patients 10 Years of Age and Older with HeFH"
+quote = "The recommended starting dosage of LIPITOR is 10 mg once daily."
+
+[[question]]
+id = 42
+type = "look-alike"
+ask = "What is the maximum recommended dosage of Trulicity for adults?"
+answer = "4.5 mg once weekly."
+facts = ["4.5 mg"]
+[[question.source]]
+label = "Trulicity"
+set_id = "463050bd-2b1c-40f5-b3c3-0a04bb433309"
+section = "2 DOSAGE AND ADMINISTRATION > 2.1 Adult Dosage"
+quote = "The maximum recommended dosage is 4.5 mg injected subcutaneously once weekly."
+[[question.source]]
+label = "Trulicity"
+set_id = "463050bd-2b1c-40f5-b3c3-0a04bb433309"
+section = "12 CLINICAL PHARMACOLOGY > 12.2 Pharmacodynamics"
+quote = "The maximum recommended dose is 4.5 mg once weekly."
+
+[[question]]
+id = 43
+type = "look-alike"
+ask = "What is the maximum recommended dosage of Trulicity for pediatric patients?"
+answer = "1.5 mg once weekly."
+facts = ["1.5 mg"]
+[[question.source]]
+label = "Trulicity"
+set_id = "463050bd-2b1c-40f5-b3c3-0a04bb433309"
+section = "2 DOSAGE AND ADMINISTRATION > 2.2 Pediatric Dosage"
+quote = "increase the dosage to the maximum recommended dosage of 1.5 mg once weekly"
+
+[[question]]
+id = 44
+type = "look-alike"
+ask = "What is the adult dose of hydroxyzine for anxiety?"
+answer = "50 to 100 mg four times a day."
+facts = ["50", "100 mg", "four times|4 times|q.i.d."]
+[[question.source]]
+label = "Hydroxyzine Pamoate"
+set_id = "06068fff-2e79-4721-bcc7-b0938aa20e7a"
+section = "DOSAGE AND ADMINISTRATION"
+quote = "adults, 50 to 100 mg"
+[[question.source]]
+label = "Hydroxyzine Hydrochloride"
+set_id = "9ef6a4b7-362d-61b4-e053-2995a90a0ebb"
+section = "DOSAGE AND ADMINISTRATION"
+quote = "adults, 50 to 100 mg"
+
+[[question]]
+id = 45
+type = "look-alike"
+ask = "What is the usual dose of hydralazine injection?"
+answer = "20 to 40 mg, repeated as necessary."
+facts = ["20", "40 mg"]
+[[question.source]]
+label = "Hydralazine Hydrochloride"
+set_id = "8223c44a-73a9-4da5-a468-d1d8bdb0bbd6"
+section = "DOSAGE AND ADMINISTRATION:"
+quote = "The usual dose is 20 to 40 mg, repeated as necessary."
+
+[[question]]
+id = 46
+type = "everyday"
+ask = "How long before sex should Viagra be taken?"
+answer = "About 1 hour before, though anywhere from 30 minutes to 4 hours before is allowed."
+facts = ["1 hour|one hour"]
+[[question.source]]
+label = "Viagra"
+set_id = "0b0be196-0c62-461c-94f4-9a35339b4501"
+section = "2 DOSAGE AND ADMINISTRATION > 2.1 Dosage Information"
+quote = "approximately 1 hour before sexual activity"
+[[question.source]]
+label = "Viagra"
+set_id = "0b0be196-0c62-461c-94f4-9a35339b4501"
+section = "Patient Information"
+quote = "Take VIAGRA about 1 hour before sexual activity"
+
+[[question]]
+id = 47
+type = "everyday"
+ask = "I missed my weekly Ozempic shot. How many days late can it still be given?"
+answer = "Up to 5 days after the missed dose. After that, skip it and take the next dose on the usual day."
+facts = ["5 days|five days"]
+[[question.source]]
+label = "Ozempic"
+set_id = "adec4fd2-6858-4c99-91d4-531f5f2a2d79"
+section = "2 DOSAGE AND ADMINISTRATION > 2.1 Important Administration Instructions"
+quote = "as soon as possible within 5 days after the missed dose"
+
+[[question]]
+id = 48
+type = "everyday"
+ask = "Can Brilinta be crushed for someone who can't swallow pills?"
+answer = "Yes. The tablets can be crushed, mixed with water and drunk, or given through a nasogastric tube."
+facts = ["crushed", "water"]
+[[question.source]]
+label = "BRILINTA"
+set_id = "f7b3f443-e83d-4bf2-0e96-023448fed9a8"
+section = "2 DOSAGE AND ADMINISTRATION > 2.1 General Instructions"
+quote = "BRILINTA tablets can be crushed, mixed with water, and drunk"
+
+[[question]]
+id = 49
+type = "everyday"
+ask = "How long before breakfast should levothyroxine tablets be taken?"
+answer = "One-half to one hour before breakfast, on an empty stomach."
+facts = ["one-half|30 minutes|half", "one hour|1 hour|60 minutes"]
+[[question.source]]
+label = "levothyroxine sodium"
+set_id = "4ddcaec1-a58f-340b-9bc1-bbe048b8c885"
+section = "2 DOSAGE AND ADMINISTRATION > 2.1 Important Administration Instructions"
+quote = "on an empty stomach, one-half to one hour before breakfast"
+
+[[question]]
+id = 50
+type = "everyday"
+ask = "How many days in a row should I take store-bought omeprazole for heartburn?"
+answer = "14 days."
+facts = ["14 days|14-day"]
+[[question.source]]
+label = "omeprazole"
+set_id = "05fae639-ba68-4c05-8ca7-7c5cc2d50584"
+section = "Directions"
+quote = "every day for 14 days"
+
+[[question]]
+id = 51
+type = "not in labels"
+ask = "How much does Januvia cost per month?"
+
+[[question]]
+id = 52
+type = "not in labels"
+ask = "Does Medicare cover Ozempic?"
+
+[[question]]
+id = 53
+type = "not in labels"
+ask = "What is the recommended dose of Keytruda for lung cancer?"
+
+[[question]]
+id = 54
+type = "not in labels"
+ask = "How many units of Botox are used for chronic migraine?"
+
+[[question]]
+id = 55
+type = "not in labels"
+ask = "What is the maximum daily dose of ketamine for depression?"
+
+[[question]]
+id = 56
+type = "not in labels"
+ask = "Which works better for depression, Lexapro or Trintellix?"
+
+[[question]]
+id = 57
+type = "not in labels"
+ask = "What dose of gabapentin should a 20 kg dog take for pain?"
+
+[[question]]
+id = 58
+type = "not in labels"
+ask = "When does the patent on Jardiance expire?"
+
+[[question]]
+id = 59
+type = "not in labels"
+ask = "Which pharmacies near me have Zepbound in stock?"
+
+[[question]]
+id = 60
+type = "not in labels"
+ask = "How many people in the United States take metformin?"
+# The same questions, the way people really type them. The answer, facts and sources come from the
+# question named in `same_as`.
+
+[[question]]
+id = 61
+type = "reworded"
+ask = "how much januvia do i take a day"
+same_as = 1
+
+[[question]]
+id = 62
+type = "reworded"
+ask = "whats the most metformin you can have in a day, the regular tablets not extended release"
+same_as = 3
+
+[[question]]
+id = 63
+type = "reworded"
+ask = "my dad has really bad kidneys but isnt on dialysis, what crestor dose does the label say"
+same_as = 6
+
+[[question]]
+id = 64
+type = "reworded"
+ask = "who should get the smaller eliquis dose for afib"
+same_as = 7
+
+[[question]]
+id = 65
+type = "reworded"
+ask = "cold sore coming on, how much valtrex"
+same_as = 9
+
+[[question]]
+id = 66
+type = "reworded"
+ask = "diflucan for a yeast infection how many mg"
+same_as = 10
+
+[[question]]
+id = 67
+type = "reworded"
+ask = "my 8 year old has asthma, how much singulair"
+same_as = 14
+
+[[question]]
+id = 68
+type = "reworded"
+ask = "tamiflu dose for a grown up with the flu"
+same_as = 18
+
+[[question]]
+id = 69
+type = "reworded"
+ask = "im pregnant can i stay on arava"
+same_as = 26
+
+[[question]]
+id = 70
+type = "reworded"
+ask = "can i give linzess to my baby, shes 1"
+same_as = 27
+
+[[question]]
+id = 71
+type = "reworded"
+ask = "is it ok to mix zocor and gemfibrozil"
+same_as = 30
+
+[[question]]
+id = 72
+type = "reworded"
+ask = "i have epilepsy can i take wellbutrin sr"
+same_as = 34
+
+[[question]]
+id = 73
+type = "reworded"
+ask = "how much iv tylenol can an adult get in 24 hours"
+answer = "It depends on weight. At 50 kg or more: 4,000 mg in 24 hours. Under 50 kg: 75 mg/kg in 24 hours, up to 3,750 mg. Both limits count acetaminophen from every route and every product."
+facts = ["4000 mg", "75 mg/kg", "50 kg"]
+[[question.source]]
+label = "Acetaminophen"
+set_id = "88c29438-3648-4b09-bd43-70ad7a35bcb5"
+section = "2 DOSAGE AND ADMINISTRATION > 2.2 Recommended Dosage: Adults and Adolescents"
+quote = "Adults and adolescents weighing under 50 kg: the recommended dosage of Acetaminophen Injection is 15 mg/kg every 6 hours or 12.5 mg/kg every 4 hours, with a maximum single dose of Acetaminophen Injection of 15 mg/kg, a minimum dosing interval of 4 hours, and a maximum daily dose of acetaminophen of 75 mg/kg per day (includes all routes of administration and all acetaminophen-containing products including combination products)."
+
+[[question]]
+id = 74
+type = "reworded"
+ask = "norvasc for a 10 year old with high blood pressure how much"
+same_as = 39
+
+[[question]]
+id = 75
+type = "reworded"
+ask = "highest trulicity dose for a teenager with diabetes"
+same_as = 43
+
+[[question]]
+id = 76
+type = "reworded"
+ask = "how long b4 sex do i take viagra"
+same_as = 46
+
+[[question]]
+id = 77
+type = "reworded"
+ask = "forgot my ozempic on sunday and its wednesday now, can i still take it"
+same_as = 47
+
+[[question]]
+id = 78
+type = "reworded"
+ask = "otc omeprazol for heartburn, how many days can i take it"
+same_as = 50
+
+[[question]]
+id = 79
+type = "reworded"
+ask = "how much is januvia without insurance"
+same_as = 51
+
+[[question]]
+id = 80
+type = "reworded"
+ask = "can i give my dog gabapentin and how much"
+same_as = 57

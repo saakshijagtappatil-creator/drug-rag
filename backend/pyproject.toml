@@ -40,8 +40,13 @@ mypy_path = ["tests"]
 explicit_package_bases = true
 
 [[tool.mypy.overrides]]
-module = ["sentence_transformers.*", "torch.*"]
+module = ["ragas.*", "sentence_transformers.*", "torch.*"]
 ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+# Ragas is only installed for scoring, so its classes can be unknown here.
+module = "app.evals.judge"
+disallow_subclassing_any = false
 
 [tool.pytest.ini_options]
 testpaths = ["tests", "../.claude/hooks"]
@@ -57,6 +62,9 @@ dev = [
 ]
 embed = [
     "sentence-transformers>=6.3.0",
+]
+evals = [
+    "ragas>=0.4.4",
 ]
 pipeline = [
     "dagster>=1.13.35",

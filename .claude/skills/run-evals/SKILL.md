@@ -5,7 +5,7 @@ description: How to score answer quality against the golden questions and report
 
 # Running evals
 
-The eval command arrives in phase 2. Until then, use this to design it, and don't report scores.
+`make eval NAME=...` scores the answers on the Mac and writes `docs/evals/<name>.md`. `make eval-search` scores only the search. The baseline is `docs/evals/baseline.md`; use another name for every later run. The pass marks are in `backend/app/evals/marks.py`; the command fails when a score is lower.
 
 ## Rules
 

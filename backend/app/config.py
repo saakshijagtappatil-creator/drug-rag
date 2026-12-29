@@ -23,6 +23,7 @@ class Settings(BaseSettings):
     postgres_port: int = 5432
     phoenix_url: str = "http://127.0.0.1:6006"
     ollama_url: str = "http://127.0.0.1:11434"
+    answer_model: str = "gemma4:12b"
     openfda_api_key: SecretStr | None = None
     openrouter_api_key: SecretStr | None = None
 

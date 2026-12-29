@@ -4,7 +4,7 @@ Chat app that answers drug questions from public FDA label data, with citations.
 
 > This is a portfolio project. It does not give medical advice.
 
-**Status:** phase 1 of 7. Drug labels load into Postgres, ready for search. Search and chat come next. See the [plan](docs/plan.md) and [decisions](docs/decisions/).
+**Status:** phase 2 of 7 done. You can ask questions in the terminal and get answers with citations. The first [scores](docs/evals/baseline.md) are in. The agent and the chat page come later. See the [plan](docs/plan.md) and [decisions](docs/decisions/).
 
 ## Run it on a Mac
 
@@ -49,6 +49,33 @@ The first load also downloads PyTorch and the BGE-M3 model, about 3 GB together.
 flowchart LR
   A[labels.csv] --> B[Download from DailyMed] --> C[Split into sections] --> D[Cut into chunks] --> E[Add vectors with BGE-M3] --> F[(Postgres and pgvector)]
 ```
+
+## Ask a question
+
+Install [Ollama](https://ollama.com/download), then download the model that writes the answers (about 8 GB):
+
+```bash
+ollama pull gemma4:12b
+make ask
+```
+
+The first run also downloads the reranker, about 2.3 GB. Every answer cites the label sections it came from. When the labels don't support an answer, it says "I don't know".
+
+```mermaid
+flowchart LR
+  Q[Question] --> M[30 closest by meaning]
+  Q --> W[30 best by words]
+  M --> R[Merge and rerank]
+  W --> R
+  R -- best 6 --> L[Local model writes cited claims]
+  L --> C{Citations and numbers check out?}
+  C -- yes --> A[Answer]
+  C -- no --> D[I don't know]
+```
+
+## Score the answers
+
+`make eval` asks the [golden questions](backend/app/evals/golden.toml) and writes a report to `docs/evals/`. `make eval NAME=trial` names the run. To compare two models, and let each one judge the other's answers, use `make eval OPTIONS="--models gemma4:12b qwen3.5:9b"`. `make eval-search` scores only the search, which is much quicker. You can stop either one and run it again: it carries on.
 
 `make down` stops the services and keeps their data. `make check` runs every test. `make help` lists the rest.
 
