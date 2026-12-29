@@ -1,12 +1,6 @@
 # Status
 
-Phase 2 is in progress (2026-12-28).
-
-Done: search, answers with citations (`make ask`), 80 approved golden questions, and the scoring command.
-
-Next, in this order:
-
-1. Run `make search-sample` on the Mac, then add its file and the test that reads it, so CI checks the search.
+Phase 2 is done and waits for a person to merge it (2026-12-28). Phase 3, the agent, comes next.
 
 Later, if they still matter:
 

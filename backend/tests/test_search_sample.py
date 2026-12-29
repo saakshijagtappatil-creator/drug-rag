@@ -4,7 +4,9 @@ from sqlalchemy import Engine, text
 from test_search import TopicEmbedder, loaded  # noqa: F401
 
 from app.db import Base
-from app.evals.golden import GoldenSet, Question
+from app.evals.golden import GoldenSet, Question, label_drugs, place_of_source, read_golden
+from app.evals.marks import SEARCH_RECALL
+from app.evals.report import share
 from app.evals.sample import (
     NoReranker,
     SavedVectors,
@@ -13,7 +15,7 @@ from app.evals.sample import (
     read_sample,
     write_sample,
 )
-from app.search.hybrid import Search
+from app.search.hybrid import Search, drop_copies
 
 
 def test_a_saved_sample_gives_the_same_search_results(
@@ -35,3 +37,19 @@ def test_a_saved_sample_gives_the_same_search_results(
     assert [(p.set_id, p.drugs, p.text) for p in after] == [
         (p.set_id, p.drugs, p.text) for p in before
     ]
+
+
+def test_the_search_still_finds_the_right_sections(engine: Engine) -> None:
+    """The golden questions, on real chunks and vectors that `make search-sample` saved."""
+    sample = read_sample()
+    load_sample(engine, sample)
+    search = Search(engine, SavedVectors(sample), NoReranker())
+    questions = [question for question in read_golden().question if question.answerable]
+    drugs = label_drugs(engine, {s.set_id for q in questions for s in q.source})
+    # The first 10 are a harder test than all candidates, because this sample is small.
+    found = {
+        q.ask: place_of_source(q, drop_copies(search.candidates(q.ask))[:10], drugs) is not None
+        for q in questions
+    }
+    missed = [ask for ask, right in found.items() if not right]
+    assert share(list(found.values())) >= SEARCH_RECALL, missed

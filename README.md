@@ -4,7 +4,7 @@ Chat app that answers drug questions from public FDA label data, with citations.
 
 > This is a portfolio project. It does not give medical advice.
 
-**Status:** phase 2 of 7 in progress. You can ask questions in the terminal and get answers with citations. The first [scores](docs/evals/baseline.md) are in. The agent and the chat page come later. See the [plan](docs/plan.md) and [decisions](docs/decisions/).
+**Status:** phase 2 of 7 done. You can ask questions in the terminal and get answers with citations. The first [scores](docs/evals/baseline.md) are in. The agent and the chat page come later. See the [plan](docs/plan.md) and [decisions](docs/decisions/).
 
 ## Run it on a Mac
 
