@@ -1,6 +1,6 @@
 """The scores a change must reach before it is merged. Only a person changes these.
 
-These are suggestions until the project owner approves them.
+The project owner approved these on 2026-12-28. The first scores were 66 and 67 of 68.
 """
 
 from collections.abc import Iterator

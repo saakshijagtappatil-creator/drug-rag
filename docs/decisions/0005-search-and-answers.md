@@ -33,6 +33,7 @@ One of the two failures was serious: asked for an adult's daily limit of IV acet
 - A search counts as right when a chunk of the same drug holds the quote. Section numbers would break when a label changes.
 - No second model fits beside it yet, so nothing has judged whether each claim is supported by its text.
 - Facts such as "4,000 mg" are checked by code. Whether claims are supported is judged with Ragas, by the model that did not write the answer. A small judge makes mistakes, so the report shows its reasons.
+- A change must reach the pass marks in `backend/app/evals/marks.py`: the right section and the right facts for 64 of 68 questions, and "I don't know" to all 12 that the labels can't answer. The project owner approved them on 2026-12-28.
 - One large model is loaded at a time. Every step is saved, so a stopped run carries on.
 
 ## Consequences

@@ -6,8 +6,7 @@ Done: search, answers with citations (`make ask`), 80 approved golden questions,
 
 Next, in this order:
 
-1. The person approves the pass marks in `backend/app/evals/marks.py`.
-2. Run `make search-sample` on the Mac, then add its file and the test that reads it, so CI checks the search.
+1. Run `make search-sample` on the Mac, then add its file and the test that reads it, so CI checks the search.
 
 Later, if they still matter:
 
