@@ -13,7 +13,7 @@ bge-reranker-v2-m3, LiteLLM, Ollama, Arize Phoenix, pytest, Ragas, Next.js.
 Docker Compose for services. Ollama runs natively on macOS.
 
 ## Layout
-- `backend/`: FastAPI app, label loading (`app/ingest`), search (`app/search`), answers (`app/answers`), scoring (`app/evals`), tables (`app/db`, `migrations/`) and tests (uv). `frontend/`: Next.js app and tests (npm).
+- `backend/`: FastAPI app, label loading (`app/ingest`), search (`app/search`), answers (`app/answers`), agent and FDA tools (`app/agent`), scoring (`app/evals`), tables (`app/db`, `migrations/`) and tests (uv). `frontend/`: Next.js app and tests (npm).
 - `docs/`: plan, context and `decisions/`. `.claude/`: agents, skills and the approval hook.
 - `docker-compose.yml`: Postgres (with pgvector) and Phoenix, reachable from this computer only.
 
@@ -21,7 +21,7 @@ Docker Compose for services. Ollama runs natively on macOS.
 - `make setup` once, then `make up`, `make api` and `make web`
 - `make check` runs every lint, type check, test and build. Run it before you finish.
 - `make migrate` updates the tables. `make load-trial` loads 10 drugs and `make load` all listed ones.
-- `make ask` answers questions in the terminal. `make eval` scores the answers and `make eval-search` only the search.
+- `make ask` answers questions in the terminal. `make eval` scores the answers and `make eval-search` only the search. `make eval-agent` scores the agent.
 - One backend test: `cd backend && uv run pytest tests/test_health.py`
 
 ## How to work

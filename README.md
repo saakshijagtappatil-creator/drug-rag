@@ -4,7 +4,7 @@ Chat app that answers drug questions from public FDA label data, with citations.
 
 > This is a portfolio project. It does not give medical advice.
 
-**Status:** phase 2 of 7 done. You can ask questions in the terminal and get answers with citations. The first [scores](docs/evals/baseline.md) are in. The agent and the chat page come later. See the [plan](docs/plan.md) and [decisions](docs/decisions/).
+**Status:** phase 3 of 7, the agent. You can ask questions and follow-up questions in the terminal, about drug labels, recalls and reported side effects. The [scores](docs/evals/prompt-2.md) so far are from before the agent. The chat page comes later. See the [plan](docs/plan.md) and [decisions](docs/decisions/).
 
 ## Run it on a Mac
 
@@ -61,6 +61,22 @@ make ask
 
 The first run also downloads the reranker, about 2.3 GB. Every answer cites the label sections it came from. When the labels don't support an answer, it says "I don't know".
 
+Follow-up questions work: ask "What is the usual dose of Zoloft?" and then "and for children?". Type `new` to start over. The agent decides where to look:
+
+```mermaid
+flowchart LR
+  Q[Question] --> U[Local model completes the question,<br/>names the drugs and picks the tools]
+  U --> N[Find each drug:<br/>Eliquis is apixaban]
+  N --> L[Labels and interactions]
+  N --> R[FDA recalls]
+  N --> S[FDA side effect reports]
+  L --> A[Reply with sources]
+  R --> A
+  S --> A
+```
+
+Recalls and reports come live from [openFDA](https://open.fda.gov/apis/), and only drug names are sent there. Plain code writes those answers, so a model can't change a number. Label answers work like this:
+
 ```mermaid
 flowchart LR
   Q[Question] --> M[30 closest by meaning]
@@ -76,6 +92,8 @@ flowchart LR
 ## Score the answers
 
 `make eval` asks the [golden questions](backend/app/evals/golden.toml) and writes a report to `docs/evals/`. `make eval NAME=trial` names the run. To compare two models, and let each one judge the other's answers, use `make eval OPTIONS="--models gemma4:12b qwen3.5:9b"`. `make eval-search` scores only the search, which is much quicker. You can stop either one and run it again: it carries on.
+
+`make eval-agent` scores the agent. It checks the tool choice on [50 questions](backend/app/evals/routing.toml), then asks the golden questions through the agent, to see that nothing got worse.
 
 `make down` stops the services and keeps their data. `make check` runs every test. `make help` lists the rest.
 

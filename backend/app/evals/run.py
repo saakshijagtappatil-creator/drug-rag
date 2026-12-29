@@ -11,6 +11,7 @@ from typing import Protocol
 
 from pydantic import BaseModel, TypeAdapter
 
+from app.agent.graph import Agent
 from app.answers.answer import MIN_SCORE, PROMPT_VERSION, Answer, Status, answer
 from app.answers.ollama import ChatModel, ModelError
 from app.evals.golden import GoldenSet
@@ -32,6 +33,8 @@ class RunSettings(BaseModel):
     search: dict[str, int | bool]
     prompt_version: int = PROMPT_VERSION
     min_score: float = MIN_SCORE
+    # 0 means without the agent: every question went straight to the search.
+    router_version: int = 0
 
 
 class Found(BaseModel):
@@ -117,6 +120,33 @@ class Run:
             done[question.id] = Answered(answer=result, seconds=seconds)
             self._save()
             log(f"{model.name} answered {number} of {len(waiting)}: {result.status}")
+
+    def ask(self, agent: Agent, model: LocalModel, log: Log = print) -> None:
+        """The agent does it all: it chooses where to look, searches and answers."""
+        done = self.results.answers.setdefault(model.name, {})
+        waiting = [q for q in self.golden.question if q.id not in done]
+        if waiting:
+            model.load()
+        for number, question in enumerate(waiting, start=1):
+            started = time.monotonic()
+            passages: tuple[Passage, ...] = ()
+            try:
+                reply = agent.ask(question.ask, conversation=f"golden-{question.id}")
+            except ModelError as error:
+                if not error.about_answer:
+                    raise
+                result = Answer(Status.REJECTED, reason=str(error))
+            else:
+                if reply.labels:
+                    result, passages = reply.labels.answer, reply.labels.passages
+                else:
+                    looked = ", ".join(reply.plan.tools)
+                    result = Answer(Status.NOT_FOUND, reason=f"It only looked in: {looked}.")
+            seconds = time.monotonic() - started
+            self.results.found[question.id] = Found(passages=list(passages), seconds=seconds)
+            done[question.id] = Answered(answer=result, seconds=seconds)
+            self._save()
+            log(f"The agent answered {number} of {len(waiting)}: {result.status}")
 
     def judge(self, writer: str, model: LocalModel, judge: Judge, log: Log = print) -> None:
         """The model judges answers that another model wrote."""
