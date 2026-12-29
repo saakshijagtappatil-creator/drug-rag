@@ -25,7 +25,7 @@ These checks can't prove an answer right. "10 mg" passes when the text says "10 
 
 `gemma4:12b` writes the answers. The plan named two larger models, but the Mac had 17 GB of free disk and each needs 16 GB or more. In the [first run](../evals/baseline.md) it got the facts right for 66 of 68 questions and said "I don't know" to all 12 that the labels can't answer.
 
-One of the two failures was serious: asked for an adult's daily limit of IV acetaminophen, it gave only the limit for 50 kg and over. Version 2 of the instructions asks for every group that fits the question.
+One of the two failures was serious: asked for an adult's daily limit of IV acetaminophen, it gave only the limit for 50 kg and over. Version 2 of the instructions asks for every group that fits the question. That [fixed it](../evals/prompt-2.md) and nothing got worse: 67 of 68.
 
 ## Scoring
 
@@ -37,6 +37,6 @@ One of the two failures was serious: asked for an adult's daily limit of IV acet
 
 ## Consequences
 
-- Full scoring runs on the Mac, because it needs the models. CI tests the code with stand-ins.
+- Full scoring runs on the Mac, because it needs the models. CI also runs the golden questions through the search query, on a small saved sample of chunks and vectors. That catches a broken query, but not a worse model.
 - Ragas brings many packages, so it is only installed for scoring and in CI.
 - The code calls Ollama directly, behind a small interface. Phase 4 puts LiteLLM there.

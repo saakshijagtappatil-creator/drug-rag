@@ -22,6 +22,7 @@ from app.evals.golden import (
     read_golden,
 )
 from app.evals.judge import Judgement, Verdict, judge
+from app.evals.marks import below_mark
 from app.evals.report import answer_scores, search_scores, write_report
 from app.evals.run import Run, RunSettings, SettingsChanged
 from app.ingest.load import load_label
@@ -175,6 +176,12 @@ def test_a_full_run_is_scored_and_every_failure_is_listed(tmp_path: Path) -> Non
     assert (scores.right_facts, scores.right_citation) == (0.5, 0.5)
     assert (scores.refused_rightly, scores.refused_wrongly) == (0.5, 0.0)
     assert scores.faithful == pytest.approx(1 / 3)
+
+    assert list(below_mark(search, {"writer": scores})) == [
+        "Right section among the passages: 50.0%, but the pass mark is 94.1%",
+        "Right facts, writer: 50.0%, but the pass mark is 94.1%",
+        '"I don\'t know" when it should, writer: 50.0%, but the pass mark is 100.0%',
+    ]
 
     report = write_report("test", GOLDEN, run.results, DRUGS)
     assert "again? Expected: 10 mg It said: Take 20 mg. (not found: 10 mg)" in report

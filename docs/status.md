@@ -6,9 +6,8 @@ Done: search, answers with citations (`make ask`), 80 approved golden questions,
 
 Next, in this order:
 
-1. Run `make eval NAME=prompt-2` on the Mac, to see whether version 2 of the instructions beats the [baseline](evals/baseline.md).
-2. The person sets the pass marks from those two reports.
-3. Add the small search test to CI, with saved vectors and the search pass mark.
+1. The person approves the pass marks in `backend/app/evals/marks.py`.
+2. Run `make search-sample` on the Mac, then add its file and the test that reads it, so CI checks the search.
 
 Later, if they still matter:
 

@@ -5,7 +5,7 @@ description: How to score answer quality against the golden questions and report
 
 # Running evals
 
-`make eval NAME=...` scores both models on the Mac and writes `docs/evals/<name>.md`. `make eval-search` scores only the search. The baseline is `docs/evals/baseline.md`; use another name for every later run.
+`make eval NAME=...` scores the answers on the Mac and writes `docs/evals/<name>.md`. `make eval-search` scores only the search. The baseline is `docs/evals/baseline.md`; use another name for every later run. The pass marks are in `backend/app/evals/marks.py`; the command fails when a score is lower.
 
 ## Rules
 

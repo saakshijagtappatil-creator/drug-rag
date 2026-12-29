@@ -1,5 +1,5 @@
 .PHONY: help setup up down api web migrate migrate-undo load-trial load load-status sample \
-	pick-labels dagster ask eval eval-search check check-backend check-frontend secrets
+	pick-labels dagster ask eval eval-search search-sample check check-backend check-frontend secrets
 
 help: ## Show the commands
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed 's/:.*##/ -/'
@@ -50,11 +50,14 @@ ask: ## Ask questions in the terminal. Needs Ollama and the model
 
 NAME ?= baseline
 
-eval: ## Score both models on the golden questions. NAME=... names the run
+eval: ## Score the answers to the golden questions. NAME=... names the run
 	cd backend && uv run --group embed --group evals python -m app.evals $(NAME) $(OPTIONS)
 
 eval-search: ## Score only the search, which takes a few minutes
 	cd backend && uv run --group embed --group evals python -m app.evals $(NAME) --search-only $(OPTIONS)
+
+search-sample: ## Save the small search sample that CI tests. Needs the loaded labels
+	cd backend && uv run --group embed python -m app.evals.sample
 
 check: check-backend check-frontend ## Run every lint and test
 

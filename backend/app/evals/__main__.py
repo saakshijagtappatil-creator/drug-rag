@@ -12,7 +12,8 @@ from app.config import get_settings
 from app.db.session import get_engine
 from app.evals.golden import label_drugs, missing_quotes, read_golden
 from app.evals.judge import judge
-from app.evals.report import write_report
+from app.evals.marks import below_mark
+from app.evals.report import all_answer_scores, search_scores, write_report
 from app.evals.run import Run, RunSettings, SettingsChanged
 from app.ingest.embedding import BgeM3
 from app.search.hybrid import Search, SearchSettings
@@ -37,7 +38,8 @@ def current_commit() -> str:
     return git("rev-parse", "--short=10", "HEAD") + (" with changes" if changed else "")
 
 
-def evaluate(name: str, models: Sequence[str], match_drug: bool) -> Path:
+def evaluate(name: str, models: Sequence[str], match_drug: bool) -> tuple[Path, list[str]]:
+    """Returns the report, and a line for each score below its pass mark."""
     golden = read_golden()
     if not golden.verified:
         sys.exit("The golden questions still need a person's check. See golden.toml.")
@@ -83,7 +85,8 @@ def evaluate(name: str, models: Sequence[str], match_drug: bool) -> Path:
     report = ROOT / "docs" / "evals" / f"{name}.md"
     report.parent.mkdir(parents=True, exist_ok=True)
     report.write_text(write_report(name, golden, run.results, drugs))
-    return report
+    scores = all_answer_scores(golden, run.results, drugs)
+    return report, list(below_mark(search_scores(golden, run.results, drugs), scores))
 
 
 def free_memory() -> None:
@@ -107,12 +110,15 @@ def main() -> None:
     if not options.name.replace("-", "").isalnum():
         parser.error("Use only letters, numbers and dashes in the name.")
     try:
-        report = evaluate(
+        report, problems = evaluate(
             options.name, [] if options.search_only else options.models, options.match_drug
         )
     except (ModelError, SettingsChanged) as error:
         sys.exit(str(error))
     print(f"Wrote {report}")
+    if problems:
+        sys.exit("Below the pass mark:\n" + "\n".join(problems))
+    print("Every score reached its pass mark.")
 
 
 if __name__ == "__main__":

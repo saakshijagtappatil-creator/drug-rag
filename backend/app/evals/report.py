@@ -84,11 +84,22 @@ def _cites_source(question: Question, results: Results, model: str, drugs: Label
     )
 
 
+def all_answer_scores(
+    golden: GoldenSet, results: Results, drugs: LabelDrugs
+) -> dict[str, AnswerScores]:
+    """The scores of every model that has answered all questions."""
+    return {
+        model: answer_scores(golden, results, model, drugs)
+        for model, items in results.answers.items()
+        if len(items) == len(results.found)
+    }
+
+
 def write_report(name: str, golden: GoldenSet, results: Results, drugs: LabelDrugs) -> str:
     settings = results.settings
     search = search_scores(golden, results, drugs)
-    models = [model for model, items in results.answers.items() if len(items) == len(results.found)]
-    scores = {model: answer_scores(golden, results, model, drugs) for model in models}
+    scores = all_answer_scores(golden, results, drugs)
+    models = list(scores)
     can = sum(q.answerable for q in golden.question)
 
     lines = [
