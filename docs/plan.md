@@ -153,7 +153,7 @@ No fixed dates. A phase starts when the one before passes its check.
 | 3. Agent | Router, openFDA tools for recalls and adverse events, interaction lookup from labels | Agent coder | Right tool chosen on test questions | Merge |
 | 4. Wrapper | Roles, retrieval filters, checkpoints, gateway, audit | Wrapper coder, Reviewer | No restricted document leaks in two-role tests | Access rules |
 | 5. Answer cache | Exact and similar matching with safety checks | Retrieval coder, QA | Look-alike questions miss the cache | Matching rules |
-| 6. Front end | Sign-up, streaming chat, citations, medical advice guardrail | Front end coder | The demo runs end to end | Merge, and the sign-up design |
+| 6. Front end | Sign in with Google, streaming chat, citations, medical advice guardrail | Front end coder | The demo runs end to end | Merge, and the login design |
 | 7. Full load and release | Every ingredient on DailyMed with up to 3 labels each, public demo, write-up | Data coder, Deployer | Scores hold on the full data | Data load and deployment |
 
 CI runs tests and retrieval evals on a small sample. Answer quality evals need the local model, so run them on the Mac before each merge.
@@ -269,9 +269,9 @@ Read CLAUDE.md and docs/plan.md. Do phase 6 only, using the front end coder. Pla
 
 Build the Next.js chat: streaming answers, clickable citations, login, thumbs up and down feedback, and a clear notice that this is not medical advice. Refuse personal dosing or diagnosis requests and point to a professional. For emergencies, tell the user to contact emergency services.
 
-Add accounts: a normal user signs up and chooses a password. An admin creates a pharmacist's account with the employee ID, and the pharmacist sets the password. Nobody can sign up as a pharmacist. Show me the design and any new tables first (added 2026-12-30).
+Add Sign in with Google instead of passwords. An admin first lists a pharmacist's email and employee ID, and both must match at login. Everyone else gets the public role. Also propose a guest mode: public drug questions without a login, no saved chats and a daily limit. Show me the design, the access rules and any new tables first (added 2026-12-30).
 
-Done when: nobody can get the pharmacist role by signing up, the two-role demo runs end to end in the browser and end-to-end tests pass.
+Done when: nobody outside the list can get the pharmacist role, the two-role demo runs end to end in the browser and end-to-end tests pass.
 ```
 
 ## Phase 7: Full load and release
