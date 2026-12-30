@@ -11,7 +11,9 @@ from app.agent.graph import LabelAnswer, Reply
 from app.agent.understand import Plan, Tool
 from app.answers.answer import Answer, Claim, Status
 from app.evals import agent as command
+from app.evals.marks import tools_below_mark
 from app.evals.routing import (
+    Routed,
     RoutingQuestion,
     RoutingSet,
     read_routing,
@@ -60,6 +62,15 @@ def test_right_choices_are_counted_and_wrong_ones_listed() -> None:
     assert "| Looked in the right places | 1 of 2 |" in report
     assert "| Completed the follow-up question | 0 of 1 |" in report
     assert "Completed as: Was the testamol dose recalled?" in report
+
+
+@pytest.mark.parametrize(("right", "passes"), [(46, True), (45, False)])
+def test_the_tool_choice_must_reach_its_pass_mark(right: int, passes: bool) -> None:
+    [question, _] = QUESTIONS.question
+    good = Plan(question="?", drugs=[], tools=[Tool.LABELS])
+    wrong = Plan(question="?", drugs=[], tools=[Tool.RECALLS])
+    results = [Routed(question, good if number < right else wrong) for number in range(50)]
+    assert (list(tools_below_mark(results)) == []) is passes
 
 
 def test_nothing_is_scored_before_a_person_has_checked_the_questions(

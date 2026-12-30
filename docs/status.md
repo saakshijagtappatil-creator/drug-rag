@@ -1,8 +1,8 @@
 # Status
 
-Phase 3, the agent, is built (2026-12-29). Before it can be merged:
+Phase 3, the agent, is done and waits for a person to merge it (2026-12-30). Phase 4, the wrapper with login and roles, comes next.
 
-1. `make eval-agent` runs on the Mac. The project owner approved its 50 questions on 2026-12-29.
-2. The person sets a pass mark for the tool choice, and it goes into `backend/app/evals/marks.py`.
+Later, if they still matter:
 
-Later, if it still matters: compare with a second model, which also judges whether claims are supported. It needs more free disk.
+- Compare with a second model, which also judges whether claims are supported. It needs more free disk.
+- Find out why one answer took 123 seconds in the last scoring. The slowest took 24 before.

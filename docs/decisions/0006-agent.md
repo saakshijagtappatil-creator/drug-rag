@@ -40,6 +40,6 @@ So code now looks for it. When an answer covers only one side of a body weight, 
 
 ## Scoring
 
-50 questions check the first step alone: the tools, the drugs and the completed follow-ups. The 80 golden questions then run through the whole agent and must still reach the marks from phase 2. Both need the local model, so they run on the Mac.
+50 questions check the first step alone: the tools, the drugs and the completed follow-ups. The 80 golden questions then run through the whole agent and must still reach the marks from phase 2. The tool choice must be right for 46 of 50. The project owner set that mark on 2026-12-30. Both need the local model, so they run on the Mac.
 
 The [second scoring](../evals/agent-2.md) had the right tools for 49 of 50 questions, the right facts for 68 of 68 and "I don't know" for 12 of 12. The check on body weight was written after one of these questions failed, so 68 of 68 looks a little better than it would on new questions. The slowest answer took 123 seconds, against 24 before. The cause is not known yet. CI tests the code with saved FDA replies and a stand-in model.

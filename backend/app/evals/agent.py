@@ -16,7 +16,7 @@ from app.config import get_settings
 from app.db.session import get_engine
 from app.evals.__main__ import ROOT, current_commit
 from app.evals.golden import label_drugs, missing_quotes, read_golden
-from app.evals.marks import below_mark
+from app.evals.marks import below_mark, tools_below_mark
 from app.evals.report import all_answer_scores, search_scores, write_report
 from app.evals.routing import read_routing, route_all, routing_report
 from app.evals.run import Run, RunSettings, SettingsChanged
@@ -33,8 +33,9 @@ def evaluate(name: str, routing_only: bool) -> tuple[Path, list[str]]:
     settings = get_settings()
     model = Ollama(settings.answer_model, settings.ollama_url)
     print(f"Checking the tool choice on {len(routing.question)} questions...")
-    report = routing_report(name, routing, model.name, route_all(routing, model))
-    problems: list[str] = []
+    routed = route_all(routing, model)
+    report = routing_report(name, routing, model.name, routed)
+    problems = list(tools_below_mark(routed))
     if not routing_only:
         engine = get_engine()
         if missing := missing_quotes(engine, golden):
@@ -56,7 +57,7 @@ def evaluate(name: str, routing_only: bool) -> tuple[Path, list[str]]:
         drugs = label_drugs(engine, {s.set_id for q in golden.question for s in q.source})
         report += "\n" + write_report(name, golden, run.results, drugs)
         scores = all_answer_scores(golden, run.results, drugs)
-        problems = list(below_mark(search_scores(golden, run.results, drugs), scores))
+        problems += below_mark(search_scores(golden, run.results, drugs), scores)
     path = ROOT / "docs" / "evals" / f"{name}.md"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(report)
@@ -77,6 +78,7 @@ def main() -> None:
     print(f"Wrote {path}")
     if problems:
         sys.exit("Below the pass mark:\n" + "\n".join(problems))
+    print("Every score reached its pass mark.")
 
 
 if __name__ == "__main__":
