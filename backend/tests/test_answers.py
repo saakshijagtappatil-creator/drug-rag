@@ -146,3 +146,57 @@ def test_says_when_ollama_is_not_running() -> None:
 
     with pytest.raises(ModelError, match="not running"):
         ollama(respond).ask("", "", {})
+
+
+HEAVY = "Adults weighing 50 kg and over: at most 4,000 mg a day."
+LIGHT = "Adults weighing under 50 kg: at most 75 mg/kg a day."
+BY_WEIGHT = [make_passage(f"{HEAVY}\n\n{LIGHT}")]
+
+
+class SecondTry(FakeModel):
+    """Gives a different answer when it is asked again."""
+
+    def __init__(self, *tries: list[str]) -> None:
+        super().__init__()
+        self.tries = [FakeModel(*((text, [1]) for text in claims)).reply for claims in tries]
+
+    def ask(self, system: str, user: str, schema: dict[str, Any]) -> str:
+        self.asked.append(user)
+        return self.tries.pop(0)
+
+
+def test_a_missing_weight_group_is_asked_for_once_more() -> None:
+    model = SecondTry([HEAVY], [HEAVY, LIGHT])
+    result = answer("What is the daily limit?", BY_WEIGHT, model)
+    assert [claim.text for claim in result.claims] == [HEAVY, LIGHT]
+    assert result.note == ""
+    assert "people under 50 kg" in model.asked[1]
+
+
+@pytest.mark.parametrize("second", [[HEAVY], ["At most 99 mg a day."]])
+def test_an_answer_that_stays_incomplete_says_so(second: list[str]) -> None:
+    result = answer("What is the daily limit?", BY_WEIGHT, SecondTry([HEAVY], second))
+    assert [claim.text for claim in result.claims] == [HEAVY]
+    assert "not complete" in result.text
+    assert "people under 50 kg: see [1]" in result.text
+
+
+@pytest.mark.parametrize(
+    ("question", "claims"),
+    [
+        ("What is the daily limit?", [HEAVY, LIGHT]),
+        # Written with signs, as a table does.
+        ("What is the daily limit?", ["≥50 kg: 4,000 mg. <50 kg: 75 mg/kg."]),
+        ("What is the daily limit at 60 kg?", [HEAVY]),
+        ("Is it a tablet?", ["The limit is 4,000 mg."]),
+    ],
+)
+def test_a_complete_answer_is_not_asked_again(question: str, claims: list[str]) -> None:
+    model = SecondTry(claims)
+    assert answer(question, BY_WEIGHT, model).note == ""
+    assert len(model.asked) == 1
+
+
+def test_the_lighter_group_alone_is_not_complete_either() -> None:
+    model = SecondTry([LIGHT], [LIGHT])
+    assert "of 50 kg or more" in answer("What is the limit?", BY_WEIGHT, model).note

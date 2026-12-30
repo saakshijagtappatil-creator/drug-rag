@@ -32,6 +32,12 @@ A free agent, where the model decides after every step what to do next, was the 
 - The FDA only gets a drug name, never the question. The name must appear in what the person wrote and have at most four words. This can't fully rule out that the model takes another word from the question for a drug.
 - Recalls are searched under both the product names and the ingredients, because many FDA records don't have the ingredient filled in. The total counts matching records, and one recall can have many.
 
+## A dose rule that went missing
+
+In the first scoring, the agent gave the daily limit of IV Tylenol for people of 50 kg and over, and left out the lower limit under 50 kg. The label text was there, but the model skipped half of it. Phase 2 had fixed this with an instruction, and a few extra words in the question were enough to undo that.
+
+So code now looks for it. When an answer covers only one side of a body weight, and the cited text has a rule for the other side, the model gets one more try. If the rule is still missing, the reply says that it isn't complete and where to read the rest. This only covers body weight. Kidney function and age are written in too many ways for a simple check.
+
 ## Scoring
 
 50 questions check the first step alone: the tools, the drugs and the completed follow-ups. The 80 golden questions then run through the whole agent and must still reach the marks from phase 2. Both need the local model, so they run on the Mac. CI tests the code with saved FDA replies and a stand-in model.
