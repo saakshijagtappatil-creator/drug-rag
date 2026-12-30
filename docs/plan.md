@@ -60,7 +60,7 @@ flowchart TD
   I --> Q
 ```
 
-Shared services: Postgres for state, audit and exact cache matches; Phoenix for traces.
+Shared services: Postgres for state, audit and exact cache matches; LangSmith for traces.
 
 ## Answer cache
 
@@ -88,7 +88,7 @@ Repeated and similar questions reuse an earlier answer and its citations, which 
 | Local model | Ollama with gemma4:12b | An 8 GB download that got 97% of the facts right in the first run. gemma4:26b and qwen3.8:27b did not fit on the disk | Cloud free tiers: usage limits |
 | Model gateway | LiteLLM | One interface, fallbacks, spend limits | A custom client per provider |
 | Paid test model | OpenRouter key limited to $3 | Many models behind one key | Separate accounts per provider |
-| Tracing | Arize Phoenix | Free and light to run locally | Self-hosted Langfuse: more services to run |
+| Tracing | LangSmith | Made for LangGraph, named in some job posts, and nothing extra runs on the Mac. It gets step names, times and token counts, never questions or answers (changed 2026-12-30, was Arize Phoenix) | Arize Phoenix: keeps everything on the Mac, but fewer teams ask for it |
 | Evals | pytest, Ragas | Runs in CI and scores retrieval and faithfulness | Manual spot checks |
 | Front end | Next.js | Streaming chat with clickable citations | Streamlit: quicker, less polished |
 | Public demo | Cloudflare Tunnel to the Mac | Free and keeps the full data; the Mac must be on | Free cloud tiers: too small for all labels |
@@ -207,7 +207,7 @@ Create:
 2. The agents in .claude/agents/ exactly as the plan's Agents table describes, each with only the tools it needs.
 3. The skills spl-label-parsing, run-evals and access-control-tests in .claude/skills/.
 4. Hooks in .claude/settings.json that ask me before merges, pushes to main, migrations, the full data load and deployment.
-5. Docker Compose for Postgres with pgvector and Phoenix (Ollama runs natively on macOS), a FastAPI health check, a Next.js page and CI.
+5. Docker Compose for Postgres with pgvector (Ollama runs natively on macOS), a FastAPI health check, a Next.js page and CI.
 
 Done when: the app starts, CI is green, and you have shown me that one hook blocks and asks.
 ```

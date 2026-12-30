@@ -39,7 +39,7 @@ Anyone can read it online, and the app says so. It stands in for a private docum
 ## Logs and traces
 
 - The activity log has the user, time, action, tools, result and duration. It never has the question, the answer or a name that failed to log in, since people type passwords in the wrong box. Removing health words from the text was the other option, but that always misses some.
-- Phoenix gets step names, times and token counts. The code has a short list of what may be sent and refuses the rest. Error messages are left out, because they can quote a question.
+- Phoenix (LangSmith since [decision 8](0008-langsmith.md)) gets step names, times and token counts. The code has a short list of what may be sent and refuses the rest. Error messages are left out, because they can quote a question.
 
 ## Models
 

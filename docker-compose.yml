@@ -18,15 +18,5 @@ services:
       retries: 20
     restart: unless-stopped
 
-  phoenix:
-    image: arizephoenix/phoenix:version-23.3.0
-    environment:
-      PHOENIX_WORKING_DIR: /mnt/data
-      PHOENIX_TELEMETRY_ENABLED: "false"
-    ports: ["127.0.0.1:6006:6006"]
-    volumes: ["phoenix-data:/mnt/data"]
-    restart: unless-stopped
-
 volumes:
   pgvector-data:
-  phoenix-data:

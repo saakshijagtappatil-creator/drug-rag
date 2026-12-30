@@ -14,7 +14,7 @@ If the two disagree, ask before building.
 - App model: Ollama by default. Paid model only for testing, hard limit $3 in total.
 - Data: start with a few hundred drugs. Later every ingredient on DailyMed, up to 3 labels each (changed 2026-12-30, was all labels).
 - Stack: Python, FastAPI, LangGraph with a thin wrapper, Dagster, Postgres with pgvector,
-  BGE-M3, bge-reranker-v2-m3, LiteLLM, Arize Phoenix, pytest and Ragas, Next.js.
+  BGE-M3, bge-reranker-v2-m3, LiteLLM, LangSmith (changed 2026-12-30, was Arize Phoenix), pytest and Ragas, Next.js.
 - Answer cache: Postgres with pgvector. Keep Redis out for now, behind an interface so it can be added.
 - A similar question reuses an answer only if drug, dose, route, patient group, intent and permissions match.
 - Editor: any (IntelliJ, PyCharm or VS Code).

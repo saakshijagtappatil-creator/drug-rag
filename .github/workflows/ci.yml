@@ -82,9 +82,8 @@ jobs:
         with:
           persist-credentials: false
       - run: docker compose up -d --wait --wait-timeout 180
-      - name: Check that pgvector is installed and Phoenix answers
+      - name: Check that pgvector is installed
         run: |
           docker compose exec -T postgres psql -U drugrag -d drugrag -tAc "SELECT name FROM pg_available_extensions WHERE name = 'vector'" | grep -x vector
-          curl -sSf --retry 20 --retry-delay 3 --retry-all-errors -o /dev/null http://127.0.0.1:6006
       - if: failure()
         run: docker compose logs

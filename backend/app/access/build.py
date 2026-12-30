@@ -29,7 +29,7 @@ def build_assistant() -> Assistant:
         raise ValueError("Add CONVERSATION_KEY to .env. See .env.example.")
     engine = get_engine()
     model = open_model(settings, engine)
-    trace.send_traces(settings.phoenix_url)
+    trace.send_traces(settings.langsmith_endpoint, settings.langsmith_api_key)
     saver = open_saver(engine, settings.conversation_key.get_secret_value())
     assistant = Assistant(engine, saver, lambda saver: build_agent(model, saver))
     try:
