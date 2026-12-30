@@ -130,16 +130,29 @@ class Search:
         self._reranker = reranker
         self.settings = settings or SearchSettings()
 
-    def find(self, question: str, access: Collection[str] = PUBLIC) -> list[Passage]:
-        """The best passages, best first. Empty when nothing matches at all."""
-        found = drop_copies(self.candidates(question, access))
+    def find(
+        self,
+        question: str,
+        access: Collection[str] = PUBLIC,
+        labels: Collection[UUID] | None = None,
+    ) -> list[Passage]:
+        """The best passages, best first. Empty when nothing matches at all.
+
+        With `labels`, only those labels are searched.
+        """
+        found = drop_copies(self.candidates(question, access, labels))
         if not found:
             return []
         scores = self._reranker.score(question, [f"{p.heading}\n\n{p.text}" for p in found])
         scored = [replace(p, score=score) for p, score in zip(found, scores, strict=True)]
         return sorted(scored, key=lambda p: -p.score)[: self.settings.keep]
 
-    def candidates(self, question: str, access: Collection[str] = PUBLIC) -> list[Passage]:
+    def candidates(
+        self,
+        question: str,
+        access: Collection[str] = PUBLIC,
+        labels: Collection[UUID] | None = None,
+    ) -> list[Passage]:
         """Both searches, merged by place. The reranker has not seen these yet."""
         settings = self.settings
         [vector] = self._embedder.embed([question])
@@ -147,8 +160,7 @@ class Search:
             # With a filter, pgvector keeps looking until it has enough matches.
             connection.execute(text("SET LOCAL hnsw.iterative_scan = strict_order"))
             connection.execute(text("SET LOCAL hnsw.ef_search = 100"))
-            labels: list[UUID] | None = None
-            if settings.match_drug:
+            if labels is None and settings.match_drug:
                 rows = connection.execute(NAMES).all()
                 labels = named_labels(question, ((row.set_id, row.name) for row in rows)) or None
             rows = connection.execute(
@@ -158,7 +170,7 @@ class Search:
                     "vector": Vector(vector).to_text(),
                     "model": self._embedder.name,
                     "access": sorted(access),
-                    "labels": labels,
+                    "labels": None if labels is None else sorted(labels),
                     "by_meaning": settings.by_meaning,
                     "by_words": settings.by_words,
                     "rank_constant": settings.rank_constant,
@@ -172,11 +184,15 @@ def named_labels(question: str, names: Iterable[tuple[UUID, str]]) -> list[UUID]
     asked = f" {_words(question)} "
     found = set()
     for set_id, name in names:
-        # "Metformin anhydrous" and "alendronic acid" are rarely what people type.
-        plain = re.sub(r" (anhydrous|acid)$", "", _words(name))
+        plain = plain_name(name)
         if plain and f" {plain} " in asked:
             found.add(set_id)
     return sorted(found)
+
+
+def plain_name(name: str) -> str:
+    """ "Metformin anhydrous" and "alendronic acid" are rarely what people type."""
+    return re.sub(r" (anhydrous|acid)$", "", _words(name))
 
 
 def _words(value: str) -> str:

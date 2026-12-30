@@ -1,0 +1,47 @@
+{
+ "meta": {
+  "last_updated": "2026-12-28",
+  "results": {
+   "skip": 0,
+   "limit": 100,
+   "total": 3
+  }
+ },
+ "results": [
+  {
+   "brand_name": "FOSAMAX",
+   "active_ingredients": [
+    {
+     "name": "ALENDRONATE SODIUM",
+     "strength": "70 mg/1"
+    }
+   ]
+  },
+  {
+   "brand_name": "FOSAMAX PLUS D",
+   "active_ingredients": [
+    {
+     "name": "ALENDRONATE SODIUM",
+     "strength": "70 mg/1"
+    },
+    {
+     "name": "CHOLECALCIFEROL",
+     "strength": "5600 [iU]/1"
+    }
+   ]
+  },
+  {
+   "brand_name": "FOSAMAX PLUS D",
+   "active_ingredients": [
+    {
+     "name": "ALENDRONATE SODIUM",
+     "strength": "70 mg/1"
+    },
+    {
+     "name": "CHOLECALCIFEROL",
+     "strength": "2800 [iU]/1"
+    }
+   ]
+  }
+ ]
+}

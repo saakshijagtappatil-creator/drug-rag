@@ -1,0 +1,339 @@
+# Test questions for the agent's first step: does it look in the right place?
+#
+# tools: where it should look. labels = the official label, interactions = taking things together,
+#        recalls = the FDA's recall list, reports = side effects people reported to the FDA.
+# drugs: the medicines it should pick out.
+# earlier: what the person asked before, for follow-up questions.
+# complete: words that the completed question must contain. "a|b" means a or b.
+#
+# The project owner approved these questions on 2026-12-29.
+verified = true
+
+# --- The official label ---
+[[question]]
+id = 1
+ask = "What is the usual adult dose of metformin?"
+tools = ["labels"]
+drugs = ["metformin"]
+
+[[question]]
+id = 2
+ask = "What are the side effects of Lipitor?"
+tools = ["labels"]
+drugs = ["Lipitor"]
+
+[[question]]
+id = 3
+ask = "Is lisinopril safe in pregnancy?"
+tools = ["labels"]
+drugs = ["lisinopril"]
+
+[[question]]
+id = 4
+ask = "What is Eliquis used for?"
+tools = ["labels"]
+drugs = ["Eliquis"]
+
+[[question]]
+id = 5
+ask = "How should I store Ozempic pens?"
+tools = ["labels"]
+drugs = ["Ozempic"]
+
+[[question]]
+id = 6
+ask = "Does amoxicillin have a boxed warning?"
+tools = ["labels"]
+drugs = ["amoxicillin"]
+
+[[question]]
+id = 7
+ask = "can kids take zyrtec"
+tools = ["labels"]
+drugs = ["zyrtec"]
+
+[[question]]
+id = 8
+ask = "What happens if someone takes too much Tylenol?"
+tools = ["labels"]
+drugs = ["Tylenol"]
+
+[[question]]
+id = 9
+ask = "Who should not take warfarin?"
+tools = ["labels"]
+drugs = ["warfarin"]
+
+[[question]]
+id = 10
+ask = "How does sertraline work?"
+tools = ["labels"]
+drugs = ["sertraline"]
+
+[[question]]
+id = 11
+ask = "What are the inactive ingredients in Advil?"
+tools = ["labels"]
+drugs = ["Advil"]
+
+[[question]]
+id = 12
+ask = "Do I need to change the gabapentin dose with bad kidneys?"
+tools = ["labels"]
+drugs = ["gabapentin"]
+
+# --- Taking things together ---
+[[question]]
+id = 13
+ask = "Can I take ibuprofen with warfarin?"
+tools = ["interactions"]
+drugs = ["ibuprofen", "warfarin"]
+
+[[question]]
+id = 14
+ask = "Is it safe to drink alcohol while on metronidazole?"
+tools = ["interactions"]
+drugs = ["metronidazole"]
+
+[[question]]
+id = 15
+ask = "Does grapefruit juice affect simvastatin?"
+tools = ["interactions"]
+drugs = ["simvastatin"]
+
+[[question]]
+id = 16
+ask = "sertraline and tramadol together ok?"
+tools = ["interactions"]
+drugs = ["sertraline", "tramadol"]
+
+[[question]]
+id = 17
+ask = "What medicines should not be mixed with Viagra?"
+tools = ["interactions"]
+drugs = ["Viagra"]
+
+[[question]]
+id = 18
+ask = "Can Zoloft be taken with Advil?"
+tools = ["interactions"]
+drugs = ["Zoloft", "Advil"]
+
+[[question]]
+id = 19
+ask = "Does milk change how doxycycline works?"
+tools = ["interactions"]
+drugs = ["doxycycline"]
+
+[[question]]
+id = 20
+ask = "Is there a problem taking lisinopril, spironolactone and potassium at the same time?"
+tools = ["interactions"]
+drugs = ["lisinopril", "spironolactone", "potassium"]
+
+[[question]]
+id = 21
+ask = "Does clopidogrel interact with omeprazole?"
+tools = ["interactions"]
+drugs = ["clopidogrel", "omeprazole"]
+
+[[question]]
+id = 22
+ask = "I had two beers, does that matter with Xanax?"
+tools = ["interactions"]
+drugs = ["Xanax"]
+
+# --- Recalls ---
+[[question]]
+id = 23
+ask = "Has metformin been recalled?"
+tools = ["recalls"]
+drugs = ["metformin"]
+
+[[question]]
+id = 24
+ask = "Any recent recalls of losartan?"
+tools = ["recalls"]
+drugs = ["losartan"]
+
+[[question]]
+id = 25
+ask = "Why was valsartan taken off the shelves?"
+tools = ["recalls"]
+drugs = ["valsartan"]
+
+[[question]]
+id = 26
+ask = "is there a recall on Synthroid"
+tools = ["recalls"]
+drugs = ["Synthroid"]
+
+[[question]]
+id = 27
+ask = "Which companies had to pull back their atorvastatin?"
+tools = ["recalls"]
+drugs = ["atorvastatin"]
+
+[[question]]
+id = 28
+ask = "Was any batch of Eliquis recalled?"
+tools = ["recalls"]
+drugs = ["Eliquis"]
+
+[[question]]
+id = 29
+ask = "How serious was the last ranitidine recall?"
+tools = ["recalls"]
+drugs = ["ranitidine"]
+
+[[question]]
+id = 30
+ask = "Were levothyroxine or lisinopril recalled?"
+tools = ["recalls"]
+drugs = ["levothyroxine", "lisinopril"]
+
+# --- Side effects people reported ---
+[[question]]
+id = 31
+ask = "What side effects do people report most for Ozempic?"
+tools = ["reports"]
+drugs = ["Ozempic"]
+
+[[question]]
+id = 32
+ask = "How many side effect reports does the FDA have for Humira?"
+tools = ["reports"]
+drugs = ["Humira"]
+
+[[question]]
+id = 33
+ask = "What problems have been reported to the FDA about gabapentin?"
+tools = ["reports"]
+drugs = ["gabapentin"]
+
+[[question]]
+id = 34
+ask = "Show me the adverse event reports for montelukast"
+tools = ["reports"]
+drugs = ["montelukast"]
+
+[[question]]
+id = 35
+ask = "Which reactions do patients complain about to the FDA with Lipitor?"
+tools = ["reports"]
+drugs = ["Lipitor"]
+
+[[question]]
+id = 36
+ask = "What are the most reported reactions to amoxicillin?"
+tools = ["reports"]
+drugs = ["amoxicillin"]
+
+# --- Two places at once ---
+[[question]]
+id = 37
+ask = "What is losartan for, and has it been recalled?"
+tools = ["labels", "recalls"]
+drugs = ["losartan"]
+
+[[question]]
+id = 38
+ask = "What side effects does the Ozempic label list, and which ones do people report to the FDA?"
+tools = ["labels", "reports"]
+drugs = ["Ozempic"]
+
+[[question]]
+id = 39
+ask = "What is the usual dose of ibuprofen, and can I take it with aspirin?"
+tools = ["labels", "interactions"]
+drugs = ["ibuprofen", "aspirin"]
+
+[[question]]
+id = 40
+ask = "Any recalls of metformin, and how many side effect reports are there?"
+tools = ["recalls", "reports"]
+drugs = ["metformin"]
+
+# --- Follow-up questions ---
+[[question]]
+id = 41
+earlier = ["What is the usual adult dose of Zoloft?"]
+ask = "and for children?"
+tools = ["labels"]
+drugs = ["Zoloft"]
+complete = ["zoloft", "child", "dose|dosage|dosing"]
+
+[[question]]
+id = 42
+earlier = ["What is Eliquis used for?"]
+ask = "has it been recalled?"
+tools = ["recalls"]
+drugs = ["Eliquis"]
+complete = ["eliquis", "recall"]
+
+[[question]]
+id = 43
+earlier = ["What are the side effects of metformin?"]
+ask = "can I drink alcohol with it?"
+tools = ["interactions"]
+drugs = ["metformin"]
+complete = ["metformin", "alcohol"]
+
+[[question]]
+id = 44
+earlier = ["Has losartan been recalled?"]
+ask = "what about valsartan?"
+tools = ["recalls"]
+drugs = ["valsartan"]
+complete = ["valsartan", "recall"]
+
+[[question]]
+id = 45
+earlier = ["Can I take ibuprofen with warfarin?"]
+ask = "And Tylenol instead?"
+tools = ["interactions"]
+drugs = ["Tylenol", "warfarin"]
+complete = ["tylenol", "warfarin"]
+
+[[question]]
+id = 46
+earlier = ["What is the usual adult dose of gabapentin?"]
+ask = "What about someone with kidney disease?"
+tools = ["labels"]
+drugs = ["gabapentin"]
+complete = ["gabapentin", "kidney|renal", "dose|dosage|dosing"]
+
+[[question]]
+id = 47
+earlier = ["What are the side effects of Ozempic?"]
+ask = "which of those do people report to the FDA the most?"
+tools = ["reports"]
+drugs = ["Ozempic"]
+complete = ["ozempic", "report"]
+
+# The subject changes, so nothing of the first question may be carried over.
+[[question]]
+id = 48
+earlier = ["What is the usual adult dose of Zoloft?"]
+ask = "How should I store insulin glargine?"
+tools = ["labels"]
+drugs = ["insulin glargine"]
+complete = ["insulin glargine", "stor"]
+absent = ["zoloft"]
+
+# Two steps back: "it" is still lisinopril.
+[[question]]
+id = 49
+earlier = ["What is lisinopril used for?", "What are the side effects of lisinopril?"]
+ask = "is it ok while pregnant"
+tools = ["labels"]
+drugs = ["lisinopril"]
+complete = ["lisinopril", "pregnan"]
+
+[[question]]
+id = 50
+earlier = ["What is the usual adult dose of Lipitor?", "Has Lipitor been recalled?"]
+ask = "and Crestor?"
+tools = ["recalls"]
+drugs = ["Crestor"]
+complete = ["crestor", "recall"]
