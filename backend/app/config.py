@@ -21,7 +21,7 @@ class Settings(BaseSettings):
     postgres_db: str = "drugrag"
     postgres_host: str = "127.0.0.1"
     postgres_port: int = 5432
-    # Traces go to LangSmith if there is a key. Accounts in Europe need another endpoint.
+    # Traces go to LangSmith if there is a key. The endpoint depends on the region.
     langsmith_api_key: SecretStr | None = None
     langsmith_endpoint: str = "https://api.smith.langchain.com"
     ollama_url: str = "http://127.0.0.1:11434"
