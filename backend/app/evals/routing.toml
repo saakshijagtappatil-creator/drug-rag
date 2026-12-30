@@ -6,8 +6,8 @@
 # earlier: what the person asked before, for follow-up questions.
 # complete: words that the completed question must contain. "a|b" means a or b.
 #
-# A person checks this file, then sets verified to true.
-verified = false
+# The project owner approved these questions on 2026-12-29.
+verified = true
 
 # --- The official label ---
 [[question]]
