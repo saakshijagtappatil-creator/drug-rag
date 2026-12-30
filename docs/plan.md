@@ -154,13 +154,13 @@ No fixed dates. A phase starts when the one before passes its check.
 | 4. Wrapper | Roles, retrieval filters, checkpoints, gateway, audit | Wrapper coder, Reviewer | No restricted document leaks in two-role tests | Access rules |
 | 5. Answer cache | Exact and similar matching with safety checks | Retrieval coder, QA | Look-alike questions miss the cache | Matching rules |
 | 6. Front end | Streaming chat, citations, medical advice guardrail | Front end coder | The demo runs end to end | Merge |
-| 7. Full load and release | All DailyMed labels, public demo, write-up | Data coder, Deployer | Scores hold on the full data | Data load and deployment |
+| 7. Full load and release | Every ingredient on DailyMed with up to 3 labels each, public demo, write-up | Data coder, Deployer | Scores hold on the full data | Data load and deployment |
 
 CI runs tests and retrieval evals on a small sample. Answer quality evals need the local model, so run them on the Mac before each merge.
 
 ## Risks
 
-- **Size of the full load:** there are [over 150,000 human drug labels](https://www.fda.gov/FDALabelTool), downloaded as [multi-gigabyte parts](https://dailymed.nlm.nih.gov/dailymed/spl-resources-all-drug-labels.cfm). Check free disk space and time a sample first.
+- **Size of the full load:** there are [over 150,000 human drug labels](https://www.fda.gov/FDALabelTool), downloaded as [multi-gigabyte parts](https://dailymed.nlm.nih.gov/dailymed/spl-resources-all-drug-labels.cfm). Check free disk space and time a sample first. On 2026-12-30 DailyMed listed about 153,000, which could need up to about 150 GB with vectors, and most repeat the same ingredients. So phase 7 loads up to 3 labels per ingredient.
 - **Duplicate labels:** many products share an ingredient. Group them so results aren’t ten copies of one label.
 - **$3 budget:** use the paid model only for final comparisons, never in CI.
 - **Company use later:** the demo is not ready for patient data. That needs a security and compliance review.
@@ -277,7 +277,7 @@ Done when: the two-role demo runs end to end in the browser and end-to-end tests
 ```text
 Read CLAUDE.md and docs/plan.md. Do phase 7 only, using the data coder and deployer. Plan first.
 
-First check free disk space, time a sample and estimate the full DailyMed load. Wait for my approval before loading. Then load all human drug labels in resumable batches and rerun all evals. Set up the public demo with Cloudflare Tunnel, only after I approve, with login and rate limits. Write the README with the architecture, eval results before and after, and a demo script.
+First check free disk space, time a sample and estimate that load. Wait for my approval before loading. Take the ingredient names from DailyMed instead of drugs.txt, and pick up to 3 labels for each. Then load them in resumable batches and rerun all evals. Set up the public demo with Cloudflare Tunnel, only after I approve, with login and rate limits. Write the README with the architecture, eval results before and after, and a demo script.
 
 Done when: scores meet the thresholds on the full data and the release checklist passes.
 ```

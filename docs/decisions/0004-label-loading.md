@@ -8,6 +8,8 @@ DailyMed has over a thousand labels for ibuprofen alone. We load up to three per
 
 The result is a file in Git, `labels.csv`, so everyone loads the same labels and a person can review them.
 
+The 299 drug names in `drugs.txt` were picked by hand as common drugs. They don't come from a published ranking, so some common drugs may be missing. The names only decide which labels are loaded: every fact comes from the labels. Phase 7 takes the names from DailyMed instead.
+
 ## Splitting
 
 - A chunk is about 500 tokens and never crosses a section, so a citation always points to one section.
