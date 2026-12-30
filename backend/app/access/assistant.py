@@ -5,7 +5,8 @@ A conversation that isn't yours looks the same as one that doesn't exist.
 
 import threading
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager, suppress
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from functools import cached_property
@@ -16,7 +17,18 @@ from langgraph.checkpoint.serde.encrypted import EncryptedSerializer
 from psycopg import Connection
 from psycopg.rows import DictRow, dict_row
 from psycopg_pool import ConnectionPool
-from sqlalchemy import ColumnElement, Engine, and_, delete, func, insert, select, text, update
+from sqlalchemy import (
+    ColumnElement,
+    Engine,
+    and_,
+    delete,
+    exists,
+    func,
+    insert,
+    select,
+    text,
+    update,
+)
 
 from app import trace
 from app.access.activity import Action, record
@@ -24,15 +36,25 @@ from app.access.users import User
 from app.agent.graph import Agent, saved_types, to_message
 from app.agent.message import Message
 from app.answers.gateway import ModelError
-from app.db.models import Thread
+from app.db.models import Thread, UserAccount
 
 KEEP_FOR = timedelta(days=30)
+# Each waiting question holds a thread of the API, and logins need threads too.
+MAX_WAITING = 5
 
 type Saver = PostgresSaver
 
 
 class NotFound(Exception):
     """There is no such conversation, or it belongs to someone else."""
+
+
+class Unreadable(NotFound):
+    """It was saved with another key."""
+
+
+class Busy(Exception):
+    """The message is safe to show."""
 
 
 @dataclass(frozen=True)
@@ -71,6 +93,8 @@ class Assistant:
         self._build = build
         # The models share one GPU, so questions wait their turn.
         self._turn = threading.Lock()
+        self._waiting: set[UUID] = set()
+        self._waiting_lock = threading.Lock()
 
     @cached_property
     def _agent(self) -> Agent:
@@ -80,15 +104,37 @@ class Assistant:
     def ask(
         self, user: User, question: str, conversation: UUID | None = None
     ) -> tuple[UUID, Message]:
+        with self._place_in_line(user):
+            return self._ask(user, question, conversation)
+
+    @contextmanager
+    def _place_in_line(self, user: User) -> Iterator[None]:
+        """One question at a time for each user, and a short line for everyone together."""
+        with self._waiting_lock:
+            if user.id in self._waiting:
+                raise Busy("Your last question is still being answered. Please wait for it.")
+            if len(self._waiting) >= MAX_WAITING:
+                raise Busy("Too many people are asking right now. Please try again in a minute.")
+            self._waiting.add(user.id)
+        try:
+            yield
+        finally:
+            with self._waiting_lock:
+                self._waiting.discard(user.id)
+
+    def _ask(self, user: User, question: str, conversation: UUID | None) -> tuple[UUID, Message]:
         started = time.monotonic()
         thread = conversation or self._start(user)
         if conversation:
             self._check(user, conversation)
+            self._messages(conversation)  # Refuses one that was saved with another key.
         tools: list[str] = []
         result = "failed"
         try:
             with trace.step("question", "AGENT") as span:
                 with self._turn:
+                    # The role can change while the question waits.
+                    self._check(user, thread)
                     reply = self._agent.ask(question, str(thread), user.role.access)
                     # Older states of the conversation repeat the same text.
                     self._saver.prune([str(thread)])
@@ -113,8 +159,9 @@ class Assistant:
                 milliseconds=took,
             )
         if not self._touch(user, thread):
-            # Deleted while the answer was being written.
+            # Deleted, or the role changed, while the answer was being written.
             self._saver.delete_thread(str(thread))
+            raise NotFound
         return thread, message
 
     def conversations(self, user: User) -> list[Conversation]:
@@ -124,10 +171,12 @@ class Assistant:
                 .where(_belongs_to(user))
                 .order_by(Thread.last_used_at.desc())
             ).all()
-        found = [(row, self._messages(row.id)) for row in rows]
-        return [
-            Conversation(r.id, r.last_used_at, saved[0].question) for r, saved in found if saved
-        ]
+        found = []
+        for row in rows:
+            with suppress(Unreadable):
+                if saved := self._messages(row.id):
+                    found.append(Conversation(row.id, row.last_used_at, saved[0].question))
+        return found
 
     def open(self, user: User, conversation: UUID) -> list[Message]:
         self._check(user, conversation)
@@ -187,7 +236,12 @@ class Assistant:
 
 def read_messages(saver: Saver, conversation: UUID) -> list[Message]:
     """Reads the saved state itself, so listing conversations doesn't load the search models."""
-    saved = saver.get_tuple({"configurable": {"thread_id": str(conversation), "checkpoint_ns": ""}})
+    try:
+        saved = saver.get_tuple(
+            {"configurable": {"thread_id": str(conversation), "checkpoint_ns": ""}}
+        )
+    except ValueError:
+        raise Unreadable from None
     return list(saved.checkpoint["channel_values"].get("messages", [])) if saved else []
 
 
@@ -196,6 +250,7 @@ def _belongs_to(user: User) -> ColumnElement[bool]:
         Thread.user_id == user.id,
         # Someone who lost the pharmacist role must not read old answers from the staff manual.
         Thread.role == user.role.value,
+        exists().where(UserAccount.id == user.id, UserAccount.role == user.role.value),
         Thread.last_used_at >= func.now() - KEEP_FOR,
     )
 

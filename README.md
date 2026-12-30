@@ -21,6 +21,7 @@ Open `.env` and set `POSTGRES_PASSWORD` to a long password of your own. Set `CON
 
 ```bash
 make up
+make migrate   # create or update the tables
 make api
 make web
 ```
@@ -35,7 +36,6 @@ make web
 ## Load the drug labels
 
 ```bash
-make migrate      # create the tables
 make load-trial   # 10 drugs, then an estimate for the rest
 make load         # every label in backend/app/ingest/data/labels.csv
 make sample       # 10 labels in data/sample.md, to compare with DailyMed

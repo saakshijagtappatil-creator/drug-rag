@@ -33,6 +33,7 @@ Anyone can read it online, and the app says so. It stands in for a private docum
 - LangGraph saves them in Postgres, encrypted with a key from `.env`. Whoever copies the database can't read them. Whoever also has the key can.
 - LangGraph's Postgres saver encrypts lists and objects, but writes plain text and numbers as they are. The question would have been readable, so only two lists are saved: the last questions and the messages. A test reads every table and looks for the question.
 - Every conversation has one owner. Someone else's looks the same as one that doesn't exist. It also belongs to the role its owner had, so a pharmacist who loses the role loses the old answers too.
+- With another key, older conversations can't be opened or listed. New ones work.
 - After 30 days without use it can't be opened, and it is deleted the next time the app starts.
 
 ## Logs and traces
@@ -45,9 +46,10 @@ Anyone can read it online, and the app says so. It stands in for a private docum
 - All model calls go through LiteLLM. Ollama gets the same request as before, which a test checks.
 - LiteLLM is fixed at one version, 1.113.7, with checksums. [Two hacked versions](https://docs.litellm.ai/blog/security-update-march-2026) were published in March 2026, so we don't take one that is only days old.
 - A paid model needs three things: a switch, a key and a model name. The highest possible cost of a call is written down before the call, and a call that could pass $3 in total is not made. A failed call keeps its highest cost. A model without a known price is refused. Nothing switches to a paid model by itself.
+- The record of paid calls can't be removed by undoing the migration. Someone who can change the database could still remove it, so the key itself needs a $3 limit at OpenRouter too.
 
 ## Limits
 
-- Questions wait their turn, because the models share one GPU.
+- Questions wait their turn, because the models share one GPU. Each user can have one question waiting, and five in total. More are refused, so the rest of the API keeps working.
 - There are two fixed roles and no page to manage users.
 - This is not ready for patient data. That needs a security and compliance review.

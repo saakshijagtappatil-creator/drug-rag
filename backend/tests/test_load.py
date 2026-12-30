@@ -65,6 +65,14 @@ def test_tables_match_the_code_and_can_be_undone(engine: Engine) -> None:
         command.upgrade(config, "head")
 
 
+def test_undoing_never_forgets_what_was_spent(engine: Engine) -> None:
+    with engine.begin() as connection:
+        connection.execute(text("INSERT INTO model_spend (model, dollars) VALUES ('x', 1)"))
+    with pytest.raises(RuntimeError, match="can't be undone"):
+        command.downgrade(alembic_config(engine.url), "0001")
+    assert "model_spend" in inspect(engine).get_table_names()
+
+
 def test_loading_the_same_label_twice_changes_nothing(engine: Engine) -> None:
     assert save(engine, make_label()) is Outcome.ADDED
     embed_missing(engine, FakeEmbedder())

@@ -10,7 +10,7 @@ import secrets
 import threading
 import time
 from collections import defaultdict
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import timedelta
 from uuid import UUID, uuid4
 
@@ -34,6 +34,8 @@ class User:
     id: UUID
     name: str
     role: Role
+    # Set by a login, to notice a password that changes at the same moment.
+    password_hash: str = field(default="", repr=False, compare=False)
 
 
 class TooManyTries(Exception):
@@ -118,7 +120,7 @@ class Logins:
             )
             if row and fits and same_id:
                 self._failures.pop(name, None)
-                return User(row.id, row.name, Role(row.role))
+                return User(row.id, row.name, Role(row.role), row.password_hash)
             self._failures[name].append(time.monotonic())
             return None
 
@@ -131,11 +133,21 @@ class Logins:
                 self._failures[name] = [moment for moment in times if moment >= since]
 
 
-def start_session(engine: Engine, user: User) -> str:
-    """Returns the token. Only its hash is stored, so it can't be shown again."""
+def start_session(engine: Engine, user: User) -> str | None:
+    """Returns the token. Only its hash is stored, so it can't be shown again.
+
+    None when the password changed since it was checked.
+    """
     token = secrets.token_urlsafe(32)
     with engine.begin() as connection:
         connection.execute(delete(LoginSession).where(LoginSession.expires_at < func.now()))
+        # Locked, so a new password waits and then ends this login too.
+        if not connection.scalar(
+            select(UserAccount.id)
+            .where(UserAccount.id == user.id, UserAccount.password_hash == user.password_hash)
+            .with_for_update()
+        ):
+            return None
         connection.execute(
             insert(LoginSession).values(
                 token_hash=_token_hash(token),

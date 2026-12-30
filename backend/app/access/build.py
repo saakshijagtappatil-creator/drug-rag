@@ -1,5 +1,7 @@
 """Puts the real parts together, for the API and the terminal."""
 
+from sqlalchemy.exc import ProgrammingError
+
 from app import trace
 from app.access.assistant import Assistant, Saver, open_saver
 from app.agent.drugs import DrugNames
@@ -30,5 +32,8 @@ def build_assistant() -> Assistant:
     trace.send_traces(settings.phoenix_url)
     saver = open_saver(engine, settings.conversation_key.get_secret_value())
     assistant = Assistant(engine, saver, lambda saver: build_agent(model, saver))
-    assistant.delete_old()
+    try:
+        assistant.delete_old()
+    except ProgrammingError:
+        raise ValueError("The database tables are not up to date. Run: make migrate") from None
     return assistant

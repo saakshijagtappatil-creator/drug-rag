@@ -5,7 +5,7 @@ from getpass import getpass
 from uuid import UUID
 
 from app.access.activity import Action, record
-from app.access.assistant import Assistant
+from app.access.assistant import Assistant, Busy, NotFound
 from app.access.build import build_assistant
 from app.access.users import Logins, TooManyTries, User
 from app.agent.message import show
@@ -48,7 +48,10 @@ def chat(assistant: Assistant, user: User) -> None:
             try:
                 conversation, message = assistant.ask(user, question, conversation)
                 print(f"\n{show(message)}")
-            except ModelError as error:
+            except NotFound:
+                conversation = None
+                print("This conversation can't be continued. Ask again to start a new one.")
+            except (ModelError, Busy) as error:
                 print(error)
 
 

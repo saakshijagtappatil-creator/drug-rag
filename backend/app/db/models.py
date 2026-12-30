@@ -227,7 +227,7 @@ class Activity(Base):
 
     id: Mapped[int] = mapped_column(Identity(always=True), primary_key=True)
     at: Mapped[datetime] = mapped_column(server_default=func.now(), index=True)
-    # Empty for a failed login.
+    # Empty when a login failed before we knew who it was.
     user_id: Mapped[UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
     action: Mapped[str]
     tools: Mapped[list[str]]

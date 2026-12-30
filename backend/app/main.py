@@ -17,7 +17,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, ConfigDict, Field, SecretStr
 
 from app.access.activity import Action, record
-from app.access.assistant import Assistant, NotFound
+from app.access.assistant import Assistant, Busy, NotFound
 from app.access.build import build_assistant
 from app.access.users import (
     MAX_PASSWORD,
@@ -119,6 +119,11 @@ def not_found(_: Request, __: NotFound) -> JSONResponse:
     return JSONResponse({"detail": "Not found."}, status.HTTP_404_NOT_FOUND)
 
 
+@app.exception_handler(Busy)
+def busy(_: Request, error: Busy) -> JSONResponse:
+    return JSONResponse({"detail": str(error)}, status.HTTP_429_TOO_MANY_REQUESTS)
+
+
 @app.exception_handler(ModelError)
 def model_failed(_: Request, error: ModelError) -> JSONResponse:
     return JSONResponse({"detail": str(error)}, status.HTTP_503_SERVICE_UNAVAILABLE)
@@ -139,10 +144,11 @@ def login(body: LoginBody, logins: Annotated[Logins, Depends(get_logins)]) -> Lo
         raise HTTPException(
             status.HTTP_429_TOO_MANY_REQUESTS, "Too many failed logins. Try again in 15 minutes."
         ) from None
-    record(engine, Action.LOGIN if user else Action.LOGIN_FAILED, user.id if user else None)
-    if not user:
+    token = start_session(engine, user) if user else None
+    record(engine, Action.LOGIN if token else Action.LOGIN_FAILED, user.id if user else None)
+    if not user or not token:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "The login details are wrong.")
-    return LoggedIn(name=user.name, role=user.role, token=start_session(engine, user))
+    return LoggedIn(name=user.name, role=user.role, token=token)
 
 
 @app.post("/logout", status_code=status.HTTP_204_NO_CONTENT)

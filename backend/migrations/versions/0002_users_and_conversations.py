@@ -128,6 +128,9 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
+    if op.get_bind().scalar(sa.text("SELECT EXISTS (SELECT FROM model_spend)")):
+        # The $3 limit is for the whole project. Forgetting what was spent would start it again.
+        raise RuntimeError("Paid model calls are recorded, so this change can't be undone.")
     for table in LANGGRAPH_TABLES:
         op.drop_table(table)
     op.drop_table("model_spend")

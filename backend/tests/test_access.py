@@ -3,7 +3,9 @@
 import json
 import logging
 import re
-from collections.abc import Iterator, Sequence
+import threading
+import time
+from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass
 from datetime import timedelta
 from typing import Any
@@ -25,7 +27,7 @@ from test_search import TopicEmbedder
 
 from app import main, trace
 from app.access import users
-from app.access.assistant import Assistant, open_saver, read_messages
+from app.access.assistant import Assistant, Busy, Unreadable, open_saver, read_messages
 from app.access.roles import PUBLIC, STAFF_ONLY, Role
 from app.access.users import save_user, start_session
 from app.agent.drugs import DrugNames
@@ -42,6 +44,7 @@ from app.search.hybrid import CANDIDATES, Search
 MARKER = "INTERNAL-7F3A"
 TITLE = "Secret staff manual"
 KEY = "ab" * 32
+REAL_SCRYPT = dict(users._SCRYPT)
 PASSWORDS = {"visitor": "visitor password", "pharmacist": "pharmacist password"}
 STAFF_ID = "EMP-1001"
 RECALL = "What do staff do about a testamol recall?"
@@ -70,12 +73,14 @@ class RepeatingModel:
         self.tools = ["labels"]
         self.seen: list[str] = []
         self.broken = False
+        self.on_answer: Callable[[], None] = lambda: None
 
     def ask(self, system: str, user: str, schema: dict[str, Any]) -> str:
         if self.broken:
             raise ModelError("Ollama is not running.")
         self.seen.append(user)
         if system in (INSTRUCTIONS, MANUAL_INSTRUCTIONS):
+            self.on_answer()
             found = re.findall(r'<passage id="(\d+)">\n.*?\n\n(.*?)\n</passage>', user, re.DOTALL)
             claims = [{"text": words, "passages": [int(number)]} for number, words in found]
             return json.dumps({"answerable": True, "claims": claims})
@@ -258,6 +263,71 @@ def test_the_real_manual_loads_as_staff_only(engine: Engine) -> None:
     assert "A file of drug recall reports" in recalls.text
     with Session(engine) as session:
         assert set(session.scalars(select(Chunk.access_level))) == {"restricted"}
+
+
+@pytest.mark.parametrize("moment", ["while waiting", "while answering"])
+def test_losing_the_role_during_a_question_gives_no_answer(app: App, moment: str) -> None:
+    who = app.log_in("pharmacist")
+    reply: list[Any] = []
+
+    def demote() -> None:
+        with app.engine.begin() as connection:
+            connection.execute(
+                update(UserAccount)
+                .where(UserAccount.name == "pharmacist")
+                .values(role="public", employee_id=None)
+            )
+
+    def ask() -> None:
+        reply.append(app.client.post("/questions", json={"question": RECALL}, headers=who))
+
+    if moment == "while waiting":
+        with app.assistant._turn:
+            thread = threading.Thread(target=ask)
+            thread.start()
+            wait_until(lambda: count_threads(app.engine) == 1)
+            demote()
+        thread.join()
+        assert app.model.seen == []
+    else:
+        app.model.on_answer = demote
+        ask()
+    assert reply[0].status_code == 404
+    assert MARKER not in reply[0].text
+    assert app.client.get("/conversations", headers=who).json() == []
+
+
+def wait_until(ready: Callable[[], bool]) -> None:
+    for _ in range(500):
+        if ready():
+            return
+        time.sleep(0.01)
+    raise AssertionError("It took too long.")
+
+
+def count_threads(engine: Engine) -> int:
+    with Session(engine) as session:
+        return session.scalar(select(func.count()).select_from(Thread)) or 0
+
+
+def test_a_long_line_does_not_block_others(app: App) -> None:
+    who = app.log_in("visitor")
+    others = [save_user(app.engine, f"user{n}", Role.PUBLIC, "a long password") for n in range(5)]
+    with app.assistant._turn:
+        waiting = [
+            threading.Thread(target=app.assistant.ask, args=(user, "testamol?")) for user in others
+        ]
+        for thread in waiting:
+            thread.start()
+        wait_until(lambda: len(app.assistant._waiting) == 5)
+        with pytest.raises(Busy, match="still being answered"):
+            app.assistant.ask(others[0], "testamol?")
+        reply = app.client.post("/questions", json={"question": "testamol?"}, headers=who)
+        assert (reply.status_code, "Too many" in reply.text) == (429, True)
+        assert app.client.get("/me", headers=who).status_code == 200
+    for thread in waiting:
+        thread.join()
+    app.ask(who, "What is testamol for?")  # The line is empty again.
 
 
 # Other people's conversations
@@ -533,8 +603,24 @@ def test_nothing_personal_is_stored_or_logged_in_plain_text(
 def test_the_wrong_key_opens_nothing(app: App) -> None:
     thread = app.ask(app.log_in("visitor"), "What is testamol for?")["conversation"]
     saver = open_saver(app.engine, "cd" * 32)
-    with pytest.raises(ValueError, match="MAC"):
+    with pytest.raises(Unreadable):
         read_messages(saver, UUID(thread))
+    saver.conn.close()
+
+
+def test_an_old_key_does_not_hide_new_conversations(app: App) -> None:
+    who = app.log_in("visitor")
+    old = app.ask(who, "What is testamol for?")["conversation"]
+    search, fda = Search(app.engine, TopicEmbedder(), SureReranker()), service()
+    saver, names = open_saver(app.engine, "cd" * 32), DrugNames(app.engine, fda)
+    again = Assistant(app.engine, saver, lambda saver: Agent(app.model, search, names, fda, saver))
+    main.app.dependency_overrides[main.get_assistant] = lambda: again
+    new = app.ask(who, "What is testamol for?")["conversation"]
+    listed = app.client.get("/conversations", headers=who).json()
+    assert [saved["id"] for saved in listed] == [new]
+    assert app.client.get(f"/conversations/{old}", headers=who).status_code == 404
+    body = {"question": "And then?", "conversation": old}
+    assert app.client.post("/questions", json=body, headers=who).status_code == 404
     saver.conn.close()
 
 
@@ -588,19 +674,28 @@ def test_traces_hold_no_text(app: App, monkeypatch: pytest.MonkeyPatch) -> None:
         span.add({"input.value": RECALL})
 
 
-def test_passwords_use_the_slow_setting() -> None:
-    from importlib import reload
-
-    fresh = reload(users)
-    assert fresh._SCRYPT["n"] * fresh._SCRYPT["p"] >= 2**17
-    first, second = fresh.hash_password("a long password"), fresh.hash_password("a long password")
+def test_passwords_use_the_slow_setting(monkeypatch: pytest.MonkeyPatch) -> None:
+    assert REAL_SCRYPT["n"] * REAL_SCRYPT["p"] >= 2**17
+    monkeypatch.setattr(users, "_SCRYPT", REAL_SCRYPT)
+    first, second = users.hash_password("a long password"), users.hash_password("a long password")
     assert first != second
-    assert fresh.password_fits("a long password", first)
-    assert not fresh.password_fits("a long passwore", first)
+    assert users.password_fits("a long password", first)
+    assert not users.password_fits("a long passwore", first)
 
 
 def test_a_new_role_starts_with_the_least(engine: Engine) -> None:
     levels: Sequence[frozenset[str]] = [role.access for role in Role]
     assert levels == [PUBLIC, PUBLIC | STAFF_ONLY]
     user = save_user(engine, "someone", Role.PUBLIC, "a long password")
-    assert users.user_of(engine, start_session(engine, user)) == user
+    checked = users.Logins(engine).check("someone", "a long password", None)
+    assert checked == user
+    token = start_session(engine, checked)
+    assert token and users.user_of(engine, token) == user
+
+
+def test_a_password_that_changes_during_a_login_stops_it(engine: Engine) -> None:
+    save_user(engine, "someone", Role.PUBLIC, "a long password")
+    checked = users.Logins(engine).check("someone", "a long password", None)
+    assert checked
+    save_user(engine, "someone", Role.PUBLIC, "another password")
+    assert start_session(engine, checked) is None
