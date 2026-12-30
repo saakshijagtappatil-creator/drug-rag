@@ -3,6 +3,8 @@
 import json
 import logging
 import re
+import subprocess
+import sys
 import threading
 import time
 from collections.abc import Callable, Iterator, Sequence
@@ -681,6 +683,19 @@ def test_passwords_use_the_slow_setting(monkeypatch: pytest.MonkeyPatch) -> None
     assert first != second
     assert users.password_fits("a long password", first)
     assert not users.password_fits("a long passwore", first)
+
+
+def test_the_app_stops_cleanly(engine: Engine) -> None:
+    code = (
+        "import sys; from sqlalchemy import create_engine; "
+        "from app.access.assistant import open_saver; "
+        "saver = open_saver(create_engine(sys.argv[1]), sys.argv[2]); saver.conn.wait()"
+    )
+    address = engine.url.render_as_string(hide_password=False)
+    done = subprocess.run(
+        [sys.executable, "-c", code, address, KEY], capture_output=True, text=True, timeout=30
+    )
+    assert (done.returncode, done.stderr) == (0, "")
 
 
 def test_a_new_role_starts_with_the_least(engine: Engine) -> None:
