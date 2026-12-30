@@ -3,6 +3,7 @@
 A conversation that isn't yours looks the same as one that doesn't exist.
 """
 
+import atexit
 import threading
 import time
 from collections.abc import Callable, Iterator
@@ -81,6 +82,8 @@ def open_saver(engine: Engine, key: str) -> Saver:
         open=True,
         name="conversations",
     )
+    # Without this, leaving the app waits for the connections and prints warnings.
+    atexit.register(pool.close)
     return PostgresSaver(
         pool, serde=EncryptedSerializer.from_pycryptodome_aes(saved_types(), key=secret)
     )
