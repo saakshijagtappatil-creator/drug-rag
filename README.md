@@ -4,7 +4,7 @@ Chat app that answers drug questions from public FDA label data, with citations.
 
 > This is a portfolio project. It does not give medical advice.
 
-**Status:** phase 3 of 7, the agent. You can ask questions and follow-up questions in the terminal, about drug labels, recalls and reported side effects. The [scores](docs/evals/prompt-2.md) so far are from before the agent. The chat page comes later. See the [plan](docs/plan.md) and [decisions](docs/decisions/).
+**Status:** phase 3 of 7, the agent. You can ask questions and follow-up questions in the terminal, about drug labels, recalls and reported side effects. The latest [scores](docs/evals/agent-2.md): the agent looked in the right place for 49 of 50 test questions, and had the right facts for all 68 that the labels can answer. The chat page comes later. See the [plan](docs/plan.md) and [decisions](docs/decisions/).
 
 ## Run it on a Mac
 

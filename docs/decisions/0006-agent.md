@@ -34,10 +34,12 @@ A free agent, where the model decides after every step what to do next, was the 
 
 ## A dose rule that went missing
 
-In the first scoring, the agent gave the daily limit of IV Tylenol for people of 50 kg and over, and left out the lower limit under 50 kg. The label text was there, but the model skipped half of it. Phase 2 had fixed this with an instruction, and a few extra words in the question were enough to undo that.
+In the [first scoring](../evals/agent.md), the agent gave the daily limit of IV Tylenol for people of 50 kg and over, and left out the lower limit under 50 kg. The label text was there, but the model skipped half of it. Phase 2 had fixed this with an instruction, and a few extra words in the question were enough to undo that.
 
 So code now looks for it. When an answer covers only one side of a body weight, and the cited text has a rule for the other side, the model gets one more try. If the rule is still missing, the reply says that it isn't complete and where to read the rest. This only covers body weight. Kidney function and age are written in too many ways for a simple check.
 
 ## Scoring
 
-50 questions check the first step alone: the tools, the drugs and the completed follow-ups. The 80 golden questions then run through the whole agent and must still reach the marks from phase 2. Both need the local model, so they run on the Mac. CI tests the code with saved FDA replies and a stand-in model.
+50 questions check the first step alone: the tools, the drugs and the completed follow-ups. The 80 golden questions then run through the whole agent and must still reach the marks from phase 2. Both need the local model, so they run on the Mac.
+
+The [second scoring](../evals/agent-2.md) had the right tools for 49 of 50 questions, the right facts for 68 of 68 and "I don't know" for 12 of 12. The check on body weight was written after one of these questions failed, so 68 of 68 looks a little better than it would on new questions. The slowest answer took 123 seconds, against 24 before. The cause is not known yet. CI tests the code with saved FDA replies and a stand-in model.
