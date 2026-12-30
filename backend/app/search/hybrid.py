@@ -13,10 +13,9 @@ from uuid import UUID
 from pgvector import Vector
 from sqlalchemy import Engine, text
 
+from app.access.roles import PUBLIC
 from app.ingest.embedding import Embedder
 from app.search.rerank import Reranker
-
-PUBLIC = frozenset({"public"})
 
 
 @dataclass(frozen=True)
@@ -112,6 +111,7 @@ ORDER BY merged.score DESC, chunks.id
 
 NAMES = text("""
 SELECT labels.set_id, labels.title AS name FROM labels
+WHERE labels.product_type <> 'internal'
 UNION
 SELECT label_drugs.set_id, drugs.name FROM drugs JOIN label_drugs USING (unii)
 """)

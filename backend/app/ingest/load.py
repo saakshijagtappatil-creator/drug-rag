@@ -14,6 +14,8 @@ from app.ingest.spl import PARSER_VERSION, ParsedLabel
 # (heading, text) -> (vector, model name)
 type Vectors = dict[tuple[str, str], tuple[list[float] | None, str | None]]
 
+INTERNAL = "internal"
+
 
 class Outcome(enum.StrEnum):
     ADDED = "added"
@@ -74,9 +76,10 @@ def _save_label(session: Session, label: ParsedLabel) -> None:
         .on_conflict_do_update(index_elements=["set_id"], set_=values)
     )
     session.execute(delete(label_drugs).where(label_drugs.c.set_id == label.set_id))
-    session.execute(
-        insert(label_drugs), [{"set_id": label.set_id, "unii": unii} for unii in sorted(drugs)]
-    )
+    if drugs:  # The staff manual isn't about one drug.
+        session.execute(
+            insert(label_drugs), [{"set_id": label.set_id, "unii": unii} for unii in sorted(drugs)]
+        )
 
 
 def _vectors(session: Session, set_id: UUID) -> Vectors:
@@ -149,6 +152,8 @@ def _save_version(session: Session, label: ParsedLabel, is_current: bool, vector
                     "position": chunk.position,
                     "heading": chunk.heading,
                     "text": chunk.text,
+                    # Decided here only, so a staff document can't be loaded as public.
+                    "access_level": "restricted" if label.product_type == INTERNAL else "public",
                     "embedding": vector,
                     "embedding_model": model,
                 }

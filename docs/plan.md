@@ -35,7 +35,7 @@ LangGraph’s server layer offers [custom authentication](https://docs.langchain
 
 ## The demo
 
-Two users with different roles ask the same question and get different, permitted answers. FDA data is public, so add a few mock internal documents to make the difference real.
+Two users with different roles ask the same question and get different, permitted answers. FDA data is public, so a real US government pharmacy manual stands in for a private staff document. Anyone can read it online, and the app says so (changed 2026-12-30, was made-up documents).
 
 # Architecture and build plan
 
@@ -247,7 +247,7 @@ Done when: routing tests pass and earlier eval scores have not dropped.
 ```text
 Read CLAUDE.md and docs/plan.md. Do phase 4 only. Use the agent and wrapper coder, then the reviewer. Plan first.
 
-Build the thin layer over LangGraph: login with two demo roles, thread ownership, role filters applied inside retrieval, Postgres checkpoints, a LiteLLM model gateway with Ollama by default and a $3 limit on paid calls, and an audit log with personal health details removed from logs and traces. Add a few clearly fake internal documents for the restricted role.
+Build the thin layer over LangGraph: login with two demo roles, thread ownership, role filters applied inside retrieval, Postgres checkpoints, a LiteLLM model gateway with Ollama by default and a $3 limit on paid calls, and an audit log with personal health details removed from logs and traces. Load the pharmacy chapter of the Indian Health Service manual as the staff-only document. A pharmacist also needs an employee ID to log in.
 
 Done when: two-role tests show no user can see another's threads or restricted documents, and the reviewer has no open findings.
 ```

@@ -7,7 +7,7 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
-from app.answers.ollama import ModelError, Ollama
+from app.answers.gateway import ModelError, Ollama
 from app.config import get_settings
 from app.db.session import get_engine
 from app.evals.golden import label_drugs, missing_quotes, read_golden

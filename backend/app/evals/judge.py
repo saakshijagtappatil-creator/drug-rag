@@ -11,7 +11,7 @@ from typing import Any
 
 from pydantic import BaseModel, ValidationError
 
-from app.answers.ollama import ChatModel, ModelError
+from app.answers.gateway import ChatModel, ModelError
 
 # Ragas reports usage to its makers unless this is set before it is imported.
 os.environ["RAGAS_DO_NOT_TRACK"] = "true"

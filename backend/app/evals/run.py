@@ -13,7 +13,7 @@ from pydantic import BaseModel, TypeAdapter
 
 from app.agent.graph import Agent
 from app.answers.answer import MIN_SCORE, PROMPT_VERSION, Answer, Status, answer
-from app.answers.ollama import ChatModel, ModelError
+from app.answers.gateway import ChatModel, ModelError
 from app.evals.golden import GoldenSet
 from app.evals.judge import Judgement
 from app.search.hybrid import Passage, Search

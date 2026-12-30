@@ -9,11 +9,11 @@ from test_openfda import real, service
 from test_search import OTHER_ID, LengthReranker, TopicEmbedder, loaded  # noqa: F401
 
 from app.agent.drugs import DrugNames
-from app.agent.graph import Agent, Reply
+from app.agent.graph import Agent, Reply, to_message
+from app.agent.message import show as show_message
 from app.agent.understand import Plan, Tool, understand
-from app.answers.__main__ import show
 from app.answers.answer import INSTRUCTIONS, Status
-from app.answers.ollama import ModelError
+from app.answers.gateway import ModelError
 from app.search.hybrid import Search
 
 
@@ -115,6 +115,10 @@ def test_a_name_still_works_when_the_fda_does_not(loaded: Engine) -> None:
 
 
 # The whole agent
+
+
+def show(asked: str, reply: Reply) -> str:
+    return show_message(to_message(asked, reply))
 
 
 def ask(engine: Engine, question: str, drugs: Sequence[str], *tools: str) -> Reply:

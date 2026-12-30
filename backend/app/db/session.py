@@ -7,4 +7,5 @@ from app.config import get_settings
 
 @lru_cache
 def get_engine() -> Engine:
-    return create_engine(get_settings().database_url(), pool_pre_ping=True)
+    # Database errors must not repeat the values, which can hold a person's question.
+    return create_engine(get_settings().database_url(), pool_pre_ping=True, hide_parameters=True)

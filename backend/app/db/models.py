@@ -1,4 +1,4 @@
-"""Database tables for drug labels.
+"""Database tables: first the labels, then users and what they do.
 
 IDs are built from the label's own ID, so loading the same label twice changes nothing.
 Old versions keep their sections. Only the current version has chunks, so search never finds
@@ -6,6 +6,7 @@ outdated text.
 """
 
 from datetime import date, datetime
+from decimal import Decimal
 from uuid import UUID
 
 from pgvector.sqlalchemy import Vector
@@ -16,8 +17,10 @@ from sqlalchemy import (
     Computed,
     DateTime,
     ForeignKey,
+    Identity,
     Index,
     MetaData,
+    Numeric,
     Table,
     Text,
     UniqueConstraint,
@@ -73,7 +76,9 @@ class Label(Base):
     """One label, across all its versions."""
 
     __tablename__ = "labels"
-    __table_args__ = (CheckConstraint("product_type IN ('rx', 'otc')", name="product_type"),)
+    __table_args__ = (
+        CheckConstraint("product_type IN ('rx', 'otc', 'internal')", name="product_type"),
+    )
 
     set_id: Mapped[UUID] = mapped_column(primary_key=True)
     title: Mapped[str]
@@ -143,6 +148,8 @@ class Chunk(Base):
     __table_args__ = (
         UniqueConstraint("section_id", "position"),
         CheckConstraint("access_level IN ('public', 'restricted')", name="access_level"),
+        # Staff-only text is a tiny share, so a search for it must not walk the whole vector index.
+        Index("ix_chunks_access_level", "access_level"),
         CheckConstraint("(embedding IS NULL) = (embedding_model IS NULL)", name="embedding_model"),
         Index("ix_chunks_keywords", "keywords", postgresql_using="gin"),
         Index(
@@ -174,3 +181,67 @@ class LoadError(Base):
     step: Mapped[str]
     reason: Mapped[str]
     failed_at: Mapped[datetime] = mapped_column(server_default=func.now())
+
+
+class UserAccount(Base):
+    __tablename__ = "users"
+    __table_args__ = (
+        CheckConstraint("role IN ('public', 'pharmacist')", name="role"),
+        CheckConstraint("(role = 'pharmacist') = (employee_id IS NOT NULL)", name="employee_id"),
+    )
+
+    id: Mapped[UUID] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(unique=True)
+    password_hash: Mapped[str]
+    role: Mapped[str]
+    # Only pharmacists have one.
+    employee_id: Mapped[str | None] = mapped_column(unique=True)
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+
+
+class LoginSession(Base):
+    __tablename__ = "sessions"
+
+    token_hash: Mapped[str] = mapped_column(primary_key=True)
+    user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    expires_at: Mapped[datetime]
+
+
+class Thread(Base):
+    """Who owns a conversation. LangGraph's own tables hold its text, encrypted."""
+
+    __tablename__ = "threads"
+
+    id: Mapped[UUID] = mapped_column(primary_key=True)
+    user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    # The role the owner had. Someone who loses the role also loses its answers.
+    role: Mapped[str]
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    last_used_at: Mapped[datetime] = mapped_column(server_default=func.now())
+
+
+class Activity(Base):
+    """Who did what and when. Questions and answers don't belong here."""
+
+    __tablename__ = "activity_log"
+
+    id: Mapped[int] = mapped_column(Identity(always=True), primary_key=True)
+    at: Mapped[datetime] = mapped_column(server_default=func.now(), index=True)
+    # Empty for a failed login.
+    user_id: Mapped[UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    action: Mapped[str]
+    tools: Mapped[list[str]]
+    result: Mapped[str]
+    milliseconds: Mapped[int | None]
+
+
+class ModelSpend(Base):
+    """One paid model call. The highest possible cost is written before the call is made."""
+
+    __tablename__ = "model_spend"
+    __table_args__ = (CheckConstraint("dollars >= 0", name="dollars"),)
+
+    id: Mapped[int] = mapped_column(Identity(always=True), primary_key=True)
+    at: Mapped[datetime] = mapped_column(server_default=func.now())
+    model: Mapped[str]
+    dollars: Mapped[Decimal] = mapped_column(Numeric(12, 8))

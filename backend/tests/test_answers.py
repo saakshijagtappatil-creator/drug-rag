@@ -1,12 +1,10 @@
 import json
 from typing import Any
 
-import httpx
 import pytest
 from test_search import make_passage
 
 from app.answers.answer import MIN_SCORE, Status, answer, numbers, prompt
-from app.answers.ollama import CONTEXT_TOKENS, ModelError, Ollama
 from app.search.hybrid import Passage
 
 QUESTION = "What is the dose of Testamol?"
@@ -101,51 +99,6 @@ def test_numbers_are_compared_by_value() -> None:
     assert numbers("twice daily") == numbers("2 times daily") == numbers("TWO times")
     assert numbers("0.5 mg") == numbers(".5 mg")
     assert numbers("none") == set()
-
-
-def ollama(respond: Any) -> Ollama:
-    client = httpx.Client(transport=httpx.MockTransport(respond), base_url="http://ollama")
-    return Ollama("some-model", "http://ollama", client=client)
-
-
-def test_ollama_gets_a_fixed_temperature_enough_room_and_the_shape() -> None:
-    sent: list[dict[str, Any]] = []
-
-    def respond(request: httpx.Request) -> httpx.Response:
-        sent.append(json.loads(request.content))
-        return httpx.Response(200, json={"message": {"content": "{}"}, "prompt_eval_count": 10})
-
-    assert ollama(respond).ask("system", "user", {"type": "object"}) == "{}"
-    assert sent[0]["options"]["temperature"] == 0
-    assert sent[0]["options"]["num_ctx"] == CONTEXT_TOKENS
-    assert sent[0]["format"] == {"type": "object"}
-    assert sent[0]["think"] is False
-
-
-@pytest.mark.parametrize(
-    ("status", "body", "message", "about_answer"),
-    [
-        (404, {}, "ollama pull some-model", False),
-        (500, {}, "error 500", False),
-        (200, {"done_reason": "length"}, "ran out of room", True),
-        (200, {"prompt_eval_count": CONTEXT_TOKENS}, "too long", True),
-    ],
-)
-def test_ollama_problems_are_explained(
-    status: int, body: dict[str, Any], message: str, about_answer: bool
-) -> None:
-    reply = {"message": {"content": "{}"}, **body}
-    with pytest.raises(ModelError, match=message) as caught:
-        ollama(lambda _: httpx.Response(status, json=reply)).ask("", "", {})
-    assert caught.value.about_answer is about_answer
-
-
-def test_says_when_ollama_is_not_running() -> None:
-    def respond(request: httpx.Request) -> httpx.Response:
-        raise httpx.ConnectError("refused")
-
-    with pytest.raises(ModelError, match="not running"):
-        ollama(respond).ask("", "", {})
 
 
 HEAVY = "Adults weighing 50 kg and over: at most 4,000 mg a day."

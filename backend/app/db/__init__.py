@@ -1,21 +1,31 @@
 from app.db.models import (
     EMBEDDING_DIMENSIONS,
+    Activity,
     Base,
     Chunk,
     Drug,
     Label,
     LabelVersion,
     LoadError,
+    LoginSession,
+    ModelSpend,
     Section,
+    Thread,
+    UserAccount,
 )
 
 __all__ = [
     "EMBEDDING_DIMENSIONS",
+    "Activity",
     "Base",
     "Chunk",
     "Drug",
     "Label",
     "LabelVersion",
     "LoadError",
+    "LoginSession",
+    "ModelSpend",
     "Section",
+    "Thread",
+    "UserAccount",
 ]
