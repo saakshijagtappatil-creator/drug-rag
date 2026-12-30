@@ -41,6 +41,7 @@ def show(asked: str, reply: Reply) -> str:
     if reply.plan.question != asked:
         parts.append(f"I understood: {reply.plan.question}")
     parts.append(f"Looked in: {', '.join(reply.plan.tools)}")
+    parts += [f"{drug.meaning}." for drug in reply.drugs if drug.meaning]
     if len(reply.plan.drugs) > MAX_DRUGS:
         parts.append(f"I can check {MAX_DRUGS} drugs at a time, so I left out the others.")
     if reply.labels:

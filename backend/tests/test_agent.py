@@ -158,9 +158,12 @@ def test_a_recall_question_needs_a_drug(loaded: Engine) -> None:
 
 def test_an_interaction_reads_the_label_of_each_drug(loaded: Engine) -> None:
     question = "Can I take testamol with Brandex once daily?"
-    reply = ask(loaded, question, ["testamol", "Brandex"], "interactions")
+    model = ScriptedModel(plan(question, ["testamol", "Brandex"], "interactions"))
+    reply = agent(loaded, model).ask(question, "one")
     assert reply.labels
     assert {p.drugs for p in reply.labels.passages} == {("testamol",), ("otherdrug",)}
+    # The most serious risk comes first, but only the model is told so, not the search.
+    assert "most serious risk" in model.asked[-1][1]
     scores = [passage.score for passage in reply.labels.passages]
     assert scores == sorted(scores, reverse=True)
 
@@ -188,7 +191,8 @@ def _refuse(model: ScriptedModel) -> Any:
 
 def test_a_brand_is_explained_to_the_search_and_the_model(loaded: Engine) -> None:
     model = ScriptedModel(plan("?", ["Eliquis"], "labels"))
-    agent(loaded, model).ask("Eliquis dose?", "one")
+    reply = agent(loaded, model).ask("Eliquis dose?", "one")
+    assert "Eliquis is apixaban." in show("Eliquis dose?", reply)
     assert model.asked[-1][1].endswith("Question: Eliquis dose? (Eliquis is apixaban)")
 
 

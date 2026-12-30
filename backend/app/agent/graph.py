@@ -24,6 +24,7 @@ from app.search.hybrid import Passage, Search
 
 STEP_LIMIT = 6
 REMEMBERED_QUESTIONS = 5
+RISK_FIRST = " Start with the most serious risk that the passages name."
 
 
 @dataclass(frozen=True)
@@ -117,6 +118,9 @@ class Agent:
         meanings = [drug.meaning for drug in drugs if drug.meaning]
         question = plan.question + (f" ({'; '.join(meanings)})" if meanings else "")
         passages = find_passages(self._search, question, plan, drugs)
+        if Tool.INTERACTIONS in plan.tools:
+            # Labels often open with studies that found no effect. The danger must not come last.
+            question += RISK_FIRST
         return {"labels": LabelAnswer(answer(question, passages, self._model), tuple(passages))}
 
     def _check_recalls(self, state: State) -> dict[str, Any]:
