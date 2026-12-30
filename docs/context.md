@@ -4,7 +4,7 @@ Read this with `docs/plan.md` (architecture, agents, skills, approvals, phases, 
 If the two disagree, ask before building.
 
 ## Who and why
-- Goal: portfolio showcase now, possible company use later.
+- Goal: portfolio showcase now, possible company use later. Build it to production standard, not as a hobby project (added 2026-12-30).
 - A chat app over public FDA drug data that answers with citations. No fixed deadline.
 
 ## Decisions
