@@ -4,7 +4,15 @@ from typing import Any
 import pytest
 from test_search import make_passage
 
-from app.answers.answer import MIN_SCORE, Status, answer, numbers, prompt
+from app.answers.answer import (
+    MANUAL_INSTRUCTIONS,
+    MANUAL_MIN_SCORE,
+    MIN_SCORE,
+    Status,
+    answer,
+    numbers,
+    prompt,
+)
 from app.search.hybrid import Passage
 
 QUESTION = "What is the dose of Testamol?"
@@ -73,6 +81,14 @@ def test_says_i_dont_know_without_asking_the_model_when_nothing_fits() -> None:
         result = answer(QUESTION, passages, model)
         assert (result.status, model.asked) == (Status.NOT_FOUND, [])
         assert result.text.startswith("I don't know")
+
+
+def test_the_manual_has_its_own_cut_off() -> None:
+    found = [Passage(**{**PASSAGES[0].__dict__, "score": 0.0152})]  # As in the real manual.
+    claims = ("The dose is 10 mg.", [1])
+    assert answer(QUESTION, found, FakeModel(claims)).status is Status.NOT_FOUND
+    kept = answer(QUESTION, found, FakeModel(claims), MANUAL_INSTRUCTIONS, MANUAL_MIN_SCORE)
+    assert kept.status is Status.ANSWERED
 
 
 def test_says_i_dont_know_when_the_model_finds_no_answer() -> None:

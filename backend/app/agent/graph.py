@@ -21,10 +21,10 @@ from app import trace
 from app.access.roles import PUBLIC, STAFF_ONLY
 from app.agent import replies
 from app.agent.drugs import Drug, DrugNames
-from app.agent.message import MANUAL_NOTE, Message, Part, notes, text_part
+from app.agent.message import MANUAL_NOTE, MANUAL_SILENT, Message, Part, notes, text_part
 from app.agent.openfda import OpenFda, OpenFdaError
 from app.agent.understand import MAX_DRUGS, Plan, Tool, understand
-from app.answers.answer import MANUAL_INSTRUCTIONS, Answer, Status, answer
+from app.answers.answer import MANUAL_INSTRUCTIONS, MANUAL_MIN_SCORE, Answer, Status, answer
 from app.answers.gateway import ChatModel
 from app.search.hybrid import Passage, Search
 
@@ -185,7 +185,7 @@ class Agent:
         with trace.step("search manual", "RETRIEVER"):
             # The database gets the reader's own access, so it would refuse anyone else too.
             passages = tuple(self._search.find(question, access=access))
-        found = answer(question, passages, self._model, MANUAL_INSTRUCTIONS)
+        found = answer(question, passages, self._model, MANUAL_INSTRUCTIONS, MANUAL_MIN_SCORE)
         return {"manual": LabelAnswer(found, passages)}
 
 
@@ -230,11 +230,14 @@ def to_message(asked: str, reply: Reply) -> Message:
         parts += [_records("reports", checked) for checked in reply.reports]
     if manual:
         parts.append(text_part("manual", manual.answer, manual.passages, [MANUAL_NOTE]))
+    remarks = notes(plan, [drug.meaning for drug in reply.drugs])
+    if reply.manual and not manual:
+        remarks.append(MANUAL_SILENT)
     return Message(
         question=asked,
         understood=plan.question if plan.question != asked else "",
         tools=plan.tools,
-        notes=notes(plan, [drug.meaning for drug in reply.drugs]),
+        notes=remarks,
         parts=parts,
     )
 
