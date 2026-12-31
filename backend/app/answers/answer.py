@@ -139,7 +139,7 @@ def _try(asked: str, passages: Sequence[Passage], model: ChatModel, instructions
     if not draft.answerable or not draft.claims:
         return Answer(Status.NOT_FOUND, reason="The model found no answer in the passages.")
 
-    claims = tuple(_tidy(claim) for claim in draft.claims)
+    claims = tuple(_cite_the_source(_tidy(claim), passages) for claim in draft.claims)
     if problem := find_problem(claims, passages):
         return Answer(Status.REJECTED, reason=problem)
     return Answer(Status.ANSWERED, claims)
@@ -162,6 +162,32 @@ def _tidy(claim: Claim) -> Claim:
     # Models like to repeat the ids in the text. They are added again when it is shown.
     text = re.sub(r"\s*\[\d+(?:,\s*\d+)*\]", "", claim.text).strip()
     return Claim(text=text, passages=sorted(set(claim.passages)))
+
+
+def _cite_the_source(claim: Claim, passages: Sequence[Passage]) -> Claim:
+    """Corrects the number when the claim is copied word for word from another passage of
+    the same document.
+
+    A passage can have a numbered list of its own, and the model may cite that number instead.
+    """
+    copied = _words(claim.text)
+    if len(copied.split()) < 5:
+        return claim
+    # Another drug's label can use the same sentence, so other documents don't count.
+    documents = {passages[n - 1].set_id for n in claim.passages if 1 <= n <= len(passages)}
+    sources = [
+        number
+        for number, passage in enumerate(passages, start=1)
+        if passage.set_id in documents and copied in _words(passage.text)
+    ]
+    if not sources or set(sources) & set(claim.passages):
+        return claim
+    return Claim(text=claim.text, passages=sources[:1])
+
+
+def _words(value: str) -> str:
+    """With a space at both ends, so that only whole words match."""
+    return f" {' '.join(re.findall(r'\w+(?:[.,]\w+)*', value.casefold()))} "
 
 
 def find_problem(claims: Sequence[Claim], passages: Sequence[Passage]) -> str | None:
