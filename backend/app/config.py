@@ -26,6 +26,10 @@ class Settings(BaseSettings):
     answer_model: str = "gemma4:12b"
     openfda_api_key: SecretStr | None = None
     openrouter_api_key: SecretStr | None = None
+    # A paid model also needs this switch, so a changed model name alone costs nothing.
+    paid_models: bool = False
+    # 64 characters, 0 to 9 and a to f. Encrypts saved conversations.
+    conversation_key: SecretStr | None = None
 
     def database_url(self) -> URL:
         """The password stays hidden when this URL is printed."""

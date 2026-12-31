@@ -27,9 +27,11 @@ class Drug:
         return f"{self.asked} is {' and '.join(self.ingredients)}" if self.looked_up else ""
 
 
+# Never the staff manual: drug names are shown to everyone.
 LABELS = text("""
 SELECT labels.set_id, labels.title, array_agg(drugs.name ORDER BY drugs.name) AS drugs
 FROM labels JOIN label_drugs USING (set_id) JOIN drugs USING (unii)
+WHERE labels.product_type <> 'internal'
 GROUP BY labels.set_id, labels.title
 """)
 

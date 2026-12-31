@@ -1,29 +1,36 @@
 """The agent: fixed steps that decide where to look, look there, and put the reply together.
 
-understand -> names -> labels, recalls and reports, as needed -> reply
+understand -> names -> labels, recalls and reports, as needed -> manual, for staff only -> reply
 
 The model never chooses a next step, so a question can't send the agent in circles.
 """
 
 from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Any, TypedDict
+from typing import Annotated, Any, Literal, TypedDict
 
+from langgraph.channels import UntrackedValue
+from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
 from langgraph.graph import END, START, StateGraph
+from langgraph.runtime import Runtime
 from langsmith import tracing_context
 
+from app import trace
+from app.access.roles import PUBLIC, STAFF_ONLY
 from app.agent import replies
 from app.agent.drugs import Drug, DrugNames
+from app.agent.message import MANUAL_NOTE, MANUAL_SILENT, Message, Part, notes, text_part
 from app.agent.openfda import OpenFda, OpenFdaError
 from app.agent.understand import MAX_DRUGS, Plan, Tool, understand
-from app.answers.answer import Answer, Claim, Status, answer
-from app.answers.ollama import ChatModel
+from app.answers.answer import MANUAL_INSTRUCTIONS, MANUAL_MIN_SCORE, Answer, Status, answer
+from app.answers.gateway import ChatModel
 from app.search.hybrid import Passage, Search
 
 STEP_LIMIT = 6
 REMEMBERED_QUESTIONS = 5
+SAVED_MESSAGES = 50
 RISK_FIRST = " Start with the most serious risk that the passages name."
 
 
@@ -48,63 +55,91 @@ class Reply:
     labels: LabelAnswer | None
     recalls: tuple[Checked, ...]
     reports: tuple[Checked, ...]
+    # Only for people who may read the staff manual.
+    manual: LabelAnswer | None = None
+
+
+@dataclass(frozen=True)
+class Reader:
+    """Who is asking. It is passed along with each question and never saved."""
+
+    access: frozenset[str] = PUBLIC
 
 
 class State(TypedDict, total=False):
-    asked: str
+    """Only history and messages are saved. Postgres would keep plain text unencrypted, so the rest
+    is marked as untracked."""
+
     # Completed questions, so "and for children?" can be understood. Never the answers.
     history: list[str]
-    plan: Plan
-    drugs: tuple[Drug, ...]
-    labels: LabelAnswer | None
-    recalls: tuple[Checked, ...]
-    reports: tuple[Checked, ...]
+    messages: list[Message]
+    asked: Annotated[str, UntrackedValue]
+    plan: Annotated[Plan, UntrackedValue]
+    drugs: Annotated[tuple[Drug, ...], UntrackedValue]
+    labels: Annotated[LabelAnswer | None, UntrackedValue]
+    recalls: Annotated[tuple[Checked, ...], UntrackedValue]
+    reports: Annotated[tuple[Checked, ...], UntrackedValue]
+    manual: Annotated[LabelAnswer | None, UntrackedValue]
+
+
+def saved_types() -> JsonPlusSerializer:
+    """Only these can be read back from a saved conversation, whatever the saved bytes say."""
+    kinds = (Message, Tool, Status)
+    return JsonPlusSerializer(
+        allowed_msgpack_modules=[(kind.__module__, kind.__name__) for kind in kinds]
+    )
 
 
 class Agent:
-    def __init__(self, model: ChatModel, search: Search, names: DrugNames, fda: OpenFda) -> None:
+    def __init__(
+        self,
+        model: ChatModel,
+        search: Search,
+        names: DrugNames,
+        fda: OpenFda,
+        saver: BaseCheckpointSaver[Any] | None = None,
+    ) -> None:
+        """Without a saver, conversations are gone when the program stops."""
         self._model = model
         self._search = search
         self._names = names
         self._fda = fda
-        graph = StateGraph(State)
+        graph = StateGraph(State, context_schema=Reader)
         graph.add_node("understand", self._understand)
         graph.add_node("names", self._find_names)
         graph.add_node("labels", self._ask_labels)
         graph.add_node("recalls", self._check_recalls)
         graph.add_node("reports", self._check_reports)
+        # After the labels, not beside them: two searches at once would share one GPU.
+        graph.add_node("manual", self._read_manual)
         graph.add_node("reply", _remember)
         graph.add_edge(START, "understand")
         graph.add_edge("understand", "names")
         graph.add_conditional_edges("names", _where_to_look, ["labels", "recalls", "reports"])
-        graph.add_edge("labels", "reply")
-        graph.add_edge("recalls", "reply")
-        graph.add_edge("reports", "reply")
+        graph.add_edge("labels", "manual")
+        graph.add_edge("recalls", "manual")
+        graph.add_edge("reports", "manual")
+        graph.add_edge("manual", "reply")
         graph.add_edge("reply", END)
-        # In memory only: a conversation is gone when the program stops.
-        saved = [Plan, Tool, Drug, LabelAnswer, Answer, Claim, Status, Passage, Checked]
-        serde = JsonPlusSerializer(
-            allowed_msgpack_modules=[(kind.__module__, kind.__name__) for kind in saved]
-        )
-        self._graph = graph.compile(checkpointer=InMemorySaver(serde=serde))
+        self._graph = graph.compile(checkpointer=saver or InMemorySaver(serde=saved_types()))
 
-    def ask(self, question: str, conversation: str) -> Reply:
+    def ask(self, question: str, conversation: str, access: frozenset[str] = PUBLIC) -> Reply:
         """Questions with the same conversation id can build on each other."""
-        # The tool results of the last question are cleared. Only the history stays.
-        start: State = {"asked": question, "labels": None, "recalls": (), "reports": ()}
         # LangGraph can send every step to an outside service. That stays off, whatever the
         # computer's settings say.
         with tracing_context(enabled=False):
             state = self._graph.invoke(
-                start,
+                {"asked": question},
                 {"configurable": {"thread_id": conversation}, "recursion_limit": STEP_LIMIT},
+                context=Reader(access),
+                # Saves once, at the end, and not after every step.
+                durability="exit",
             )
-        return Reply(
-            state["plan"], state["drugs"], state["labels"], state["recalls"], state["reports"]
-        )
+        return _reply(state)
 
     def _understand(self, state: State) -> dict[str, Any]:
-        return {"plan": understand(state["asked"], state.get("history", []), self._model)}
+        with trace.step("understand"):
+            return {"plan": understand(state["asked"], state.get("history", []), self._model)}
 
     def _find_names(self, state: State) -> dict[str, Any]:
         said = " ".join([*state.get("history", []), state["asked"]])
@@ -117,7 +152,8 @@ class Agent:
         plan, drugs = state["plan"], state["drugs"]
         meanings = [drug.meaning for drug in drugs if drug.meaning]
         question = plan.question + (f" ({'; '.join(meanings)})" if meanings else "")
-        passages = find_passages(self._search, question, plan, drugs)
+        with trace.step("search labels", "RETRIEVER"):
+            passages = find_passages(self._search, question, plan, drugs)
         if Tool.INTERACTIONS in plan.tools:
             # Labels often open with studies that found no effect. The danger must not come last.
             question += RISK_FIRST
@@ -129,7 +165,8 @@ class Agent:
             text = replies.recalls_text(drug, found)
             return Checked(text, replies.source("Recall records", found.updated, found.url))
 
-        return {"recalls": _for_each(state["drugs"], "recalls", check)}
+        with trace.step("recalls", "TOOL"):
+            return {"recalls": _for_each(state["drugs"], "recalls", check)}
 
     def _check_reports(self, state: State) -> dict[str, Any]:
         def check(drug: Drug) -> Checked:
@@ -137,7 +174,19 @@ class Agent:
             text = replies.reports_text(drug, found)
             return Checked(text, replies.source("Side effect reports", found.updated, found.url))
 
-        return {"reports": _for_each(state["drugs"], "side effect reports", check)}
+        with trace.step("reports", "TOOL"):
+            return {"reports": _for_each(state["drugs"], "side effect reports", check)}
+
+    def _read_manual(self, state: State, runtime: Runtime[Reader]) -> dict[str, Any]:
+        access = runtime.context.access & STAFF_ONLY
+        if not access:
+            return {"manual": None}
+        question = state["plan"].question
+        with trace.step("search manual", "RETRIEVER"):
+            # The database gets the reader's own access, so it would refuse anyone else too.
+            passages = tuple(self._search.find(question, access=access))
+        found = answer(question, passages, self._model, MANUAL_INSTRUCTIONS, MANUAL_MIN_SCORE)
+        return {"manual": LabelAnswer(found, passages)}
 
 
 def _where_to_look(state: State) -> list[str]:
@@ -146,9 +195,61 @@ def _where_to_look(state: State) -> list[str]:
     return ["labels", *nodes] if {Tool.LABELS, Tool.INTERACTIONS} & set(tools) else nodes
 
 
+def _reply(state: dict[str, Any]) -> Reply:
+    return Reply(
+        state["plan"],
+        state["drugs"],
+        state.get("labels"),
+        state.get("recalls", ()),
+        state.get("reports", ()),
+        state.get("manual"),
+    )
+
+
 def _remember(state: State) -> dict[str, Any]:
     history = [*state.get("history", []), state["plan"].question]
-    return {"history": history[-REMEMBERED_QUESTIONS:]}
+    message = to_message(state["asked"], _reply(dict(state)))
+    return {
+        "history": history[-REMEMBERED_QUESTIONS:],
+        "messages": [*state.get("messages", []), message][-SAVED_MESSAGES:],
+    }
+
+
+def to_message(asked: str, reply: Reply) -> Message:
+    """What the person sees. An empty answer is left out when the staff manual has one."""
+    plan, parts = reply.plan, []
+    manual = reply.manual if reply.manual and _answered(reply.manual) else None
+    together = Tool.INTERACTIONS in plan.tools
+    # "I don't know" about an interaction always stays, because it comes with a warning.
+    if reply.labels and (_answered(reply.labels) or together or not manual):
+        result = reply.labels.answer
+        extra = replies.interaction_notes(reply.drugs, _answered(reply.labels)) if together else []
+        parts.append(text_part("labels", result, reply.labels.passages, extra))
+    if reply.drugs or not manual:
+        parts += [_records("recalls", checked) for checked in reply.recalls]
+        parts += [_records("reports", checked) for checked in reply.reports]
+    if manual:
+        parts.append(text_part("manual", manual.answer, manual.passages, [MANUAL_NOTE]))
+    remarks = notes(plan, [drug.meaning for drug in reply.drugs])
+    if reply.manual and not manual:
+        remarks.append(MANUAL_SILENT)
+    return Message(
+        question=asked,
+        understood=plan.question if plan.question != asked else "",
+        tools=plan.tools,
+        notes=remarks,
+        parts=parts,
+    )
+
+
+def _records(place: Literal["recalls", "reports"], checked: Checked) -> Part:
+    # Without a source, the FDA was not asked or did not answer.
+    status = Status.ANSWERED if checked.source else Status.NOT_FOUND
+    return Part(place=place, status=status, text=checked.text, source=checked.source)
+
+
+def _answered(found: LabelAnswer) -> bool:
+    return found.answer.status is Status.ANSWERED
 
 
 def _for_each(

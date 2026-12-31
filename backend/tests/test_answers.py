@@ -1,12 +1,20 @@
 import json
+from dataclasses import replace
 from typing import Any
+from uuid import uuid4
 
-import httpx
 import pytest
 from test_search import make_passage
 
-from app.answers.answer import MIN_SCORE, Status, answer, numbers, prompt
-from app.answers.ollama import CONTEXT_TOKENS, ModelError, Ollama
+from app.answers.answer import (
+    MANUAL_INSTRUCTIONS,
+    MANUAL_MIN_SCORE,
+    MIN_SCORE,
+    Status,
+    answer,
+    numbers,
+    prompt,
+)
 from app.search.hybrid import Passage
 
 QUESTION = "What is the dose of Testamol?"
@@ -77,6 +85,28 @@ def test_says_i_dont_know_without_asking_the_model_when_nothing_fits() -> None:
         assert result.text.startswith("I don't know")
 
 
+def test_a_copied_sentence_cites_the_passage_it_comes_from() -> None:
+    """The model cited [2], the number in front of the sentence in the manual's own list."""
+    document, sentence = uuid4(), "Recalls will be acted on in accordance with FDA regulations."
+    recalls = make_passage(f"(1) There will be a written procedure.\n(2) {sentence} There are 3.")
+    quality = make_passage("Monitoring will include medication recalls.")
+    same = [replace(passage, set_id=document) for passage in (recalls, quality)]
+    model = FakeModel((sentence, [2]))
+    assert answer(QUESTION, same, model).claims[0].passages == [1]
+    # Left alone: another document, and a sentence that the cited passage has too.
+    others = [replace(recalls, set_id=uuid4()), replace(quality, set_id=uuid4())]
+    assert answer(QUESTION, others, model).claims[0].passages == [2]
+    assert answer(QUESTION, [same[0], same[0]], model).claims[0].passages == [2]
+
+
+def test_the_manual_has_its_own_cut_off() -> None:
+    found = [Passage(**{**PASSAGES[0].__dict__, "score": 0.0152})]  # As in the real manual.
+    claims = ("The dose is 10 mg.", [1])
+    assert answer(QUESTION, found, FakeModel(claims)).status is Status.NOT_FOUND
+    kept = answer(QUESTION, found, FakeModel(claims), MANUAL_INSTRUCTIONS, MANUAL_MIN_SCORE)
+    assert kept.status is Status.ANSWERED
+
+
 def test_says_i_dont_know_when_the_model_finds_no_answer() -> None:
     unsure = FakeModel(("The dose is 10 mg.", [1]), answerable=False)
     assert answer(QUESTION, PASSAGES, unsure).status is Status.NOT_FOUND
@@ -101,51 +131,6 @@ def test_numbers_are_compared_by_value() -> None:
     assert numbers("twice daily") == numbers("2 times daily") == numbers("TWO times")
     assert numbers("0.5 mg") == numbers(".5 mg")
     assert numbers("none") == set()
-
-
-def ollama(respond: Any) -> Ollama:
-    client = httpx.Client(transport=httpx.MockTransport(respond), base_url="http://ollama")
-    return Ollama("some-model", "http://ollama", client=client)
-
-
-def test_ollama_gets_a_fixed_temperature_enough_room_and_the_shape() -> None:
-    sent: list[dict[str, Any]] = []
-
-    def respond(request: httpx.Request) -> httpx.Response:
-        sent.append(json.loads(request.content))
-        return httpx.Response(200, json={"message": {"content": "{}"}, "prompt_eval_count": 10})
-
-    assert ollama(respond).ask("system", "user", {"type": "object"}) == "{}"
-    assert sent[0]["options"]["temperature"] == 0
-    assert sent[0]["options"]["num_ctx"] == CONTEXT_TOKENS
-    assert sent[0]["format"] == {"type": "object"}
-    assert sent[0]["think"] is False
-
-
-@pytest.mark.parametrize(
-    ("status", "body", "message", "about_answer"),
-    [
-        (404, {}, "ollama pull some-model", False),
-        (500, {}, "error 500", False),
-        (200, {"done_reason": "length"}, "ran out of room", True),
-        (200, {"prompt_eval_count": CONTEXT_TOKENS}, "too long", True),
-    ],
-)
-def test_ollama_problems_are_explained(
-    status: int, body: dict[str, Any], message: str, about_answer: bool
-) -> None:
-    reply = {"message": {"content": "{}"}, **body}
-    with pytest.raises(ModelError, match=message) as caught:
-        ollama(lambda _: httpx.Response(status, json=reply)).ask("", "", {})
-    assert caught.value.about_answer is about_answer
-
-
-def test_says_when_ollama_is_not_running() -> None:
-    def respond(request: httpx.Request) -> httpx.Response:
-        raise httpx.ConnectError("refused")
-
-    with pytest.raises(ModelError, match="not running"):
-        ollama(respond).ask("", "", {})
 
 
 HEAVY = "Adults weighing 50 kg and over: at most 4,000 mg a day."

@@ -9,7 +9,7 @@ from sqlalchemy import Engine
 from sqlalchemy.orm import Session
 from test_search import OTHER_ID, make_passage
 
-from app.answers.ollama import ChatModel, ModelError
+from app.answers.gateway import ChatModel, ModelError
 from app.evals import __main__ as command
 from app.evals.golden import (
     GoldenSet,

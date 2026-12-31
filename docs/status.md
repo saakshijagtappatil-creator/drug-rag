@@ -1,6 +1,6 @@
 # Status
 
-Phase 3, the agent, is done and waits for a person to merge it (2026-12-30). Phase 4, the wrapper with login and roles, comes next.
+Phase 4, login and roles, is built (2026-12-30). Before the merge, a person still has to look over the staff manual, load it, try both users and run the scoring on the Mac. Phase 5, the answer cache, comes next.
 
 Later, if they still matter:
 

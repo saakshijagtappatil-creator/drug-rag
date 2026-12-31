@@ -9,9 +9,9 @@ import dataclasses
 import sys
 from pathlib import Path
 
+from app.access.build import build_agent
 from app.agent.understand import ROUTER_VERSION
-from app.answers.__main__ import build_agent
-from app.answers.ollama import ModelError, Ollama
+from app.answers.gateway import ModelError, Ollama
 from app.config import get_settings
 from app.db.session import get_engine
 from app.evals.__main__ import ROOT, current_commit

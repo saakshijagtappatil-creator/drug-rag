@@ -1,4 +1,4 @@
-.PHONY: help setup up down api web migrate migrate-undo load-trial load load-status sample \
+.PHONY: help setup up down api web migrate migrate-undo users load-manual load-trial load load-status sample \
 	pick-labels dagster ask eval eval-search eval-agent search-sample check check-backend check-frontend secrets
 
 help: ## Show the commands
@@ -15,8 +15,8 @@ up: ## Start Postgres and Phoenix
 down: ## Stop the services and keep their data
 	docker compose down
 
-api: ## Run the backend on http://127.0.0.1:8000
-	cd backend && uv run uvicorn app.main:app --reload
+api: ## Run the backend on http://127.0.0.1:8000. Needs Ollama
+	cd backend && uv run --group embed uvicorn app.main:app --reload
 
 web: ## Run the front end on http://localhost:3000
 	cd frontend && npm run dev
@@ -26,6 +26,12 @@ migrate: ## Create or update the database tables
 
 migrate-undo: ## Undo the last change to the tables. This deletes the data in them
 	cd backend && uv run alembic downgrade -1
+
+users: ## Create the two demo users, or give them new passwords. You type the passwords
+	cd backend && uv run python -m app.access
+
+load-manual: ## Load the staff manual, which only the pharmacist may read
+	cd backend && uv run --group embed python -m app.ingest.manual
 
 load-trial: ## Load the first 10 drugs and estimate the time for all of them
 	cd backend && uv run --group embed python -m app.ingest load --drugs 10
@@ -45,7 +51,7 @@ pick-labels: ## Choose the labels again after a change to drugs.txt
 dagster: ## Open the load pipeline on http://127.0.0.1:3001
 	cd backend && DAGSTER_HOME="$$PWD/dagster_home" uv run --group embed dagster dev -m app.ingest.pipeline -p 3001
 
-ask: ## Ask questions in the terminal. Needs Ollama and the model
+ask: ## Log in and ask questions in the terminal. Needs Ollama and the model
 	cd backend && uv run --group embed python -m app.answers
 
 NAME ?= baseline

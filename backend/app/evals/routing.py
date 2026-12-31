@@ -10,7 +10,7 @@ from pathlib import Path
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.agent.understand import ROUTER_VERSION, Plan, Tool, understand
-from app.answers.ollama import ChatModel, ModelError
+from app.answers.gateway import ChatModel, ModelError
 
 ROUTING_FILE = Path(__file__).with_name("routing.toml")
 

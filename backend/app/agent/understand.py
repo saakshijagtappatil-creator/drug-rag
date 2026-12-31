@@ -6,7 +6,7 @@ from collections.abc import Sequence
 from pydantic import BaseModel, Field, ValidationError
 
 from app.answers.answer import numbers
-from app.answers.ollama import ChatModel
+from app.answers.gateway import ChatModel
 
 # Raise this when the instructions below change, so scores show which version they belong to.
 ROUTER_VERSION = 1

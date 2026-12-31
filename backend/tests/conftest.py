@@ -49,6 +49,7 @@ def migrated(empty_database: URL) -> Iterator[Engine]:
 @pytest.fixture
 def engine(migrated: Engine) -> Iterator[Engine]:
     yield migrated
-    tables = ", ".join(table.name for table in Base.metadata.sorted_tables)
+    langgraph = ["checkpoints", "checkpoint_blobs", "checkpoint_writes"]
+    tables = ", ".join([*(table.name for table in Base.metadata.sorted_tables), *langgraph])
     with migrated.begin() as connection:
         connection.execute(text(f"TRUNCATE {tables} CASCADE"))

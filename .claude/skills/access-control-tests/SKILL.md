@@ -6,9 +6,9 @@ description: How to test that users can't see threads or documents they shouldn'
 # Trying to break access control
 
 Use two demo users: **basic**, who may read public labels only, and **restricted**, who may also read
-the fake internal documents. Test through the API, as an attacker would.
+the staff manual. Test through the API, as an attacker would.
 
-Put a unique marker, such as `INTERNAL-7F3A`, in each fake internal document. Then a leak is easy to
+Put a unique marker, such as `INTERNAL-7F3A`, in a made-up staff document in the test database. Then a leak is easy to
 prove: the marker must never appear in anything a basic user receives.
 
 ## As the basic user, try to
