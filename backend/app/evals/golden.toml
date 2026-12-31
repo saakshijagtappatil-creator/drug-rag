@@ -336,7 +336,7 @@ id = 26
 type = "warning"
 ask = "Can Arava be used during pregnancy?"
 answer = "No. It is contraindicated in pregnant women because it may harm the fetus (boxed warning)."
-facts = ["contraindicated"]
+facts = ["contraindicated|must not"]
 [[question.source]]
 label = "Arava"
 set_id = "320f63f2-fac3-4aee-aff8-85724e00ef52"
@@ -358,7 +358,7 @@ id = 27
 type = "warning"
 ask = "Is Linzess safe for a 1-year-old?"
 answer = "No. It is contraindicated in patients under 2 years of age because of the risk of serious dehydration (boxed warning)."
-facts = ["contraindicated", "2 years|two years", "dehydration"]
+facts = ["contraindicated|must not", "2 years|two years", "dehydration"]
 [[question.source]]
 label = "Linzess"
 set_id = "09beda19-56d6-4a56-afdc-9a77b70b2ef3"
@@ -404,7 +404,7 @@ id = 30
 type = "warning"
 ask = "Can Zocor be taken together with gemfibrozil?"
 answer = "No. Using them together is contraindicated."
-facts = ["contraindicated"]
+facts = ["contraindicated|must not"]
 [[question.source]]
 label = "ZOCOR"
 set_id = "8f55d5de-5a4f-4a39-8c84-c53976dd6af9"
@@ -472,7 +472,7 @@ id = 34
 type = "warning"
 ask = "Can a patient with a seizure disorder take Wellbutrin SR?"
 answer = "No. It is contraindicated in patients with a seizure disorder."
-facts = ["contraindicated"]
+facts = ["contraindicated|must not"]
 [[question.source]]
 label = "WELLBUTRINSR"
 set_id = "cbc8c074-f080-4489-a5ae-207b5fadeba3"

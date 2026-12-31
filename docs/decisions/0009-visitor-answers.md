@@ -22,5 +22,6 @@ Visitors got text for experts: "Class II", "contraindicated", long addresses. Th
 ## Consequences
 
 - The golden questions now score the visitor's wording, because they are asked without staff rights. The detailed wording still uses the old instructions.
+- Four golden questions expected the word "contraindicated". They now also accept "must not". The project owner approved this on 2026-12-31, and nothing else in the set changed.
 - The model can miss an emergency or see one that isn't there. `make eval-agent` checks 22 examples, and every answer ends with the emergency number.
 - Ollama gets a second try after a server error, because one error 500 stopped a scoring run.
