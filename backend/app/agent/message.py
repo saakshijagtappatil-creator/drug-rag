@@ -17,6 +17,7 @@ MANUAL_NOTE = (
     "This part comes from a manual for pharmacy staff. Anyone can read that manual online: this "
     "demo treats it as staff-only."
 )
+MANUAL_SILENT = "I found no answer in the staff manual."
 
 
 class Citation(BaseModel):

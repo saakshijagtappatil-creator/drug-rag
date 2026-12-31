@@ -17,6 +17,10 @@ PROMPT_VERSION = 3
 
 # When even the best passage scores lower, the labels probably don't cover the question.
 MIN_SCORE = 0.02
+# The manual states general rules and names no drugs, so a right section scores lower than a label
+# does. Its recall section got 0.015 for "What do we do about the metformin recall?", and the next
+# section 0.0025. The model still decides whether the text answers the question.
+MANUAL_MIN_SCORE = 0.005
 
 INSTRUCTIONS = """\
 You answer questions about drugs using only the FDA label passages in the user's message.
@@ -103,9 +107,10 @@ def answer(
     passages: Sequence[Passage],
     model: ChatModel,
     instructions: str = INSTRUCTIONS,
+    min_score: float = MIN_SCORE,
 ) -> Answer:
     """Passages must be sorted, best first."""
-    if not passages or passages[0].score < MIN_SCORE:
+    if not passages or passages[0].score < min_score:
         return Answer(Status.NOT_FOUND, reason="No passage fits the question.")
     asked = prompt(question, passages)
     first = _try(asked, passages, model, instructions)

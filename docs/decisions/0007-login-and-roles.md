@@ -12,6 +12,7 @@ Date: 2026-12-30
 - The filter is inside the search query, so Postgres never returns staff text to a public user. The model can't leak what it never saw. Filtering the results afterwards was the other option, but one forgotten place would leak.
 - The access level is set from the document type when it is loaded. Nobody has to remember to mark a staff document.
 - The manual is searched on its own, after the FDA sources. The label answers are therefore the same for both roles, and the scores from phase 2 and 3 still count. It costs a pharmacist one more search, and one more model call when the manual fits the question.
+- The manual has its own cut-off, 0.005, where labels have 0.02. It states general rules without drug names, so right sections score lower: the recall section got 0.015 on the Mac. The model still decides whether the text answers the question.
 - Names of staff documents are left out of the drug name lookup, because everyone sees its results.
 
 ## The staff manual

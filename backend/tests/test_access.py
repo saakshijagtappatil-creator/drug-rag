@@ -32,8 +32,10 @@ from app.access import users
 from app.access.assistant import Assistant, Busy, Unreadable, open_saver, read_messages
 from app.access.roles import PUBLIC, STAFF_ONLY, Role
 from app.access.users import save_user, start_session
+from app.agent import graph
 from app.agent.drugs import DrugNames
 from app.agent.graph import Agent
+from app.agent.message import MANUAL_SILENT
 from app.answers.answer import INSTRUCTIONS, MANUAL_INSTRUCTIONS
 from app.answers.gateway import ModelError
 from app.db import Activity, Chunk, Label, LoginSession, Thread, UserAccount
@@ -158,6 +160,17 @@ def test_the_pharmacist_gets_the_manual_and_the_visitor_does_not(app: App) -> No
     assert [part["place"] for part in staff["message"]["parts"]] == ["recalls", "manual"]
     assert MARKER in staff["message"]["parts"][1]["text"]
     assert staff["message"]["parts"][1]["citations"][0]["label"] == TITLE
+
+
+def test_only_the_pharmacist_hears_that_the_manual_has_no_answer(
+    app: App, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(graph, "MANUAL_MIN_SCORE", 2)
+    app.model.tools = ["recalls"]
+    visitor = app.ask(app.log_in("visitor"), RECALL)["message"]
+    staff = app.ask(app.log_in("pharmacist"), RECALL)["message"]
+    assert (staff["notes"], visitor["notes"]) == ([MANUAL_SILENT], [])
+    assert staff["parts"] == visitor["parts"]
 
 
 @pytest.mark.parametrize(
