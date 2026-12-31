@@ -1,5 +1,7 @@
 import json
+from dataclasses import replace
 from typing import Any
+from uuid import uuid4
 
 import pytest
 from test_search import make_passage
@@ -81,6 +83,20 @@ def test_says_i_dont_know_without_asking_the_model_when_nothing_fits() -> None:
         result = answer(QUESTION, passages, model)
         assert (result.status, model.asked) == (Status.NOT_FOUND, [])
         assert result.text.startswith("I don't know")
+
+
+def test_a_copied_sentence_cites_the_passage_it_comes_from() -> None:
+    """The model cited [2], the number in front of the sentence in the manual's own list."""
+    document, sentence = uuid4(), "Recalls will be acted on in accordance with FDA regulations."
+    recalls = make_passage(f"(1) There will be a written procedure.\n(2) {sentence} There are 3.")
+    quality = make_passage("Monitoring will include medication recalls.")
+    same = [replace(passage, set_id=document) for passage in (recalls, quality)]
+    model = FakeModel((sentence, [2]))
+    assert answer(QUESTION, same, model).claims[0].passages == [1]
+    # Left alone: another document, and a sentence that the cited passage has too.
+    others = [replace(recalls, set_id=uuid4()), replace(quality, set_id=uuid4())]
+    assert answer(QUESTION, others, model).claims[0].passages == [2]
+    assert answer(QUESTION, [same[0], same[0]], model).claims[0].passages == [2]
 
 
 def test_the_manual_has_its_own_cut_off() -> None:
