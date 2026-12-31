@@ -1,11 +1,13 @@
 """One question and its reply, as people see it and as a conversation saves it."""
 
+import re
 from datetime import date
 from typing import Literal
 
 from pydantic import BaseModel
 
-from app.agent.understand import MAX_DRUGS, Plan, Tool
+from app.agent import replies
+from app.agent.understand import MAX_DRUGS, Kind, Plan, Tool
 from app.answers.answer import Answer, Claim, Status
 from app.search.hybrid import Passage
 
@@ -24,7 +26,7 @@ class Citation(BaseModel):
     number: int
     label: str
     company: str
-    effective_date: date
+    effective_date: date | None
     section: str
     text: str
     url: str
@@ -33,7 +35,8 @@ class Citation(BaseModel):
 class Part(BaseModel):
     """What one place said."""
 
-    place: Literal["labels", "recalls", "reports", "manual"]
+    # "guidance" is for a question that no source can answer, such as an emergency.
+    place: Literal["labels", "recalls", "reports", "manual", "guidance"]
     status: Status = Status.ANSWERED
     text: str
     claims: list[Claim] = []
@@ -50,6 +53,8 @@ class Message(BaseModel):
     notes: list[str] = []
     parts: list[Part]
     footer: str = FOOTER
+    # Written for a visitor: everyday words, and the details only after a click.
+    plain: bool = False
 
 
 def notes(plan: Plan, meanings: list[str]) -> list[str]:
@@ -76,6 +81,35 @@ def text_part(
     )
 
 
+def plain_part(part: Part, result: Answer | None, used: int) -> Part:
+    """Rewrites a part for a visitor. `used` is how many citation numbers are already taken."""
+    text = part.text
+    if result and result.status is Status.NOT_FOUND:
+        text = replies.PLAIN_NOT_FOUND
+    elif result and result.status is Status.REJECTED:
+        text = replies.PLAIN_REJECTED
+    new = {citation.number: used + n for n, citation in enumerate(part.citations, start=1)}
+    return part.model_copy(
+        update={
+            # A number in brackets that is no citation stays as it is.
+            "text": re.sub(r"\[(\d+)\]", lambda m: f"[{new.get(int(m[1]), m[1])}]", text),
+            "claims": [
+                Claim(text=claim.text, passages=[new[n] for n in claim.passages])
+                for claim in part.claims
+            ],
+            "citations": [
+                citation.model_copy(update={"number": new[citation.number]})
+                for citation in part.citations
+            ],
+        }
+    )
+
+
+def guidance(question: str, kind: Kind) -> Message:
+    part = Part(place="guidance", text=replies.GUIDANCE[kind])
+    return Message(question=question, tools=[], parts=[part], plain=True)
+
+
 def _citation(number: int, passage: Passage, place: str) -> Citation:
     return Citation(
         number=number,
@@ -91,6 +125,8 @@ def _citation(number: int, passage: Passage, place: str) -> Citation:
 
 def show(message: Message) -> str:
     """For the terminal."""
+    if message.plain:
+        return _show_plain(message)
     lines = [f"I understood: {message.understood}"] if message.understood else []
     lines.append(f"Looked in: {', '.join(message.tools)}")
     lines += message.notes
@@ -102,6 +138,21 @@ def show(message: Message) -> str:
             lines.append("\n".join(_show(citation) for citation in part.citations))
         if part.source:
             lines.append(f"Source: {part.source}")
+    return "\n\n".join([*lines, message.footer])
+
+
+def _show_plain(message: Message) -> str:
+    lines = [f"I understood: {message.understood}"] if message.understood else []
+    lines += message.notes
+    sources = []
+    for part in message.parts:
+        lines += [part.text, *part.notes]
+        for citation in part.citations:
+            # The address of an FDA record is a long search. The website links it.
+            link = f"\n    {citation.url}" if part.place == "labels" else ""
+            sources.append(f"[{citation.number}] {citation.label}{link}")
+    if sources:
+        lines.append("Where this comes from:\n" + "\n".join(sources))
     return "\n\n".join([*lines, message.footer])
 
 

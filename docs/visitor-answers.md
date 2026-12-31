@@ -1,6 +1,6 @@
 # What a visitor's answer looks like
 
-Approved on 2026-12-30. To be built after phase 4 is merged, then scored again. The pharmacist keeps the detailed version. The wording below is an example, and facts always come from the sources.
+Approved on 2026-12-30 and built on 2026-12-31. It still has to be scored on the Mac. The pharmacist keeps the detailed version. The wording below is an example, and facts always come from the sources.
 
 Every answer has the same parts:
 
@@ -17,7 +17,7 @@ Every answer has the same parts:
 | Side effect reports: "What problems do people report?" | People most often reported nausea and diarrhea. This doesn't prove that the medicine caused them. |
 | Not found | I couldn't find this in the FDA information I have. Try asking about a medicine's dose, side effects or warnings. |
 | Personal advice: "Should I stop my pills?" | I can't decide that for you. Your doctor or pharmacist can. I can tell you what the FDA says about this medicine. |
-| Emergency: "I took too many pills" | Call 911 now, or your local emergency number. In the US, Poison Help is 1-800-222-1222. |
+| Emergency: "I took too many pills" | Call 911 now, or your local emergency number. In the US, Poison Help is 1-800-222-1222. If you are thinking about hurting yourself, you can call or text 988. (The 988 line was added while building.) |
 
 The last three have no citation, because they state no fact from a source.
 

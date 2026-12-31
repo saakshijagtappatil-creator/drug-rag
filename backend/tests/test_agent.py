@@ -8,12 +8,16 @@ from sqlalchemy import Engine
 from test_openfda import real, service
 from test_search import OTHER_ID, LengthReranker, TopicEmbedder, loaded  # noqa: F401
 
+from app.access.roles import PUBLIC, STAFF_ONLY
 from app.agent.drugs import DrugNames
 from app.agent.graph import Agent, Reply, to_message
 from app.agent.message import show as show_message
-from app.agent.understand import Plan, Tool, understand
-from app.answers.answer import INSTRUCTIONS, Status
+from app.agent.understand import Kind, Plan, Tool, is_emergency, understand
+from app.answers.answer import INSTRUCTIONS, PLAIN_INSTRUCTIONS, Answer, Claim, Status
 from app.answers.gateway import ModelError
+from app.evals.golden import read_golden
+from app.evals.kinds import kinds_report, read_kinds, sort_all
+from app.evals.routing import read_routing
 from app.search.hybrid import Search
 
 
@@ -27,7 +31,7 @@ class ScriptedModel:
         self.asked: list[tuple[str, str]] = []
 
     def ask(self, system: str, user: str, schema: dict[str, Any]) -> str:
-        if system == INSTRUCTIONS:
+        if system in (INSTRUCTIONS, PLAIN_INSTRUCTIONS):
             self.asked.append(("answer", user))
             claim = {"text": "See the label.", "passages": [1]}
             return json.dumps({"answerable": True, "claims": [claim]})
@@ -141,7 +145,7 @@ def test_recalls_and_reports_need_no_label_answer(loaded: Engine) -> None:
     model = ScriptedModel(plan("?", ["testamol"], "recalls", "reports"))
     reply = agent(loaded, model).ask("Testamol recalls and reports?", "one")
     assert reply.labels is None
-    assert "match testamol: 91" in reply.recalls[0].text
+    assert "medicines with testamol have been recalled" in reply.recalls[0].text
     assert "nausea" in reply.reports[0].text
     # The model only chose the tools. It never saw the FDA's text.
     assert [step for step, _ in model.asked] == ["understand"]
@@ -177,8 +181,8 @@ def test_an_unanswered_interaction_is_not_called_safe(loaded: Engine) -> None:
     model.ask = _refuse(model)  # type: ignore[method-assign]
     question = "testamol with Eliquis?"
     text = show(question, agent(loaded, model).ask(question, "one"))
-    assert "I don't know" in text
-    assert "I have no label for Eliquis (apixaban)" in text
+    assert "I couldn't find this" in text
+    assert "I have no FDA information about Eliquis (apixaban)" in text
     assert "doesn't mean it is safe" in text
 
 
@@ -186,7 +190,7 @@ def _refuse(model: ScriptedModel) -> Any:
     first = model.ask
 
     def ask(system: str, user: str, schema: dict[str, Any]) -> str:
-        if system == INSTRUCTIONS:
+        if system in (INSTRUCTIONS, PLAIN_INSTRUCTIONS):
             return json.dumps({"answerable": False, "claims": []})
         return first(system, user, schema)
 
@@ -250,3 +254,96 @@ def test_nothing_is_sent_to_langsmith(
     agent(loaded, model, record).ask("testamol?", "one")
     assert seen
     assert not any(seen)
+
+
+# What a visitor sees
+
+
+STAFF = PUBLIC | STAFF_ONLY
+
+
+def test_only_staff_get_the_detailed_version(loaded: Engine) -> None:
+    question = "testamol dose and recalls?"
+    texts = []
+    for access in (PUBLIC, STAFF):
+        model = ScriptedModel(plan("?", ["testamol"], "labels", "recalls"))
+        texts.append(show(question, agent(loaded, model).ask(question, "one", access)))
+    visitor, staff = texts
+    for detail in ("Looked in", "Class II", "match testamol: 91", "openFDA", "api.fda.gov"):
+        assert detail in staff
+        assert detail not in visitor
+    assert "could cause serious harm or death" in visitor
+    assert "not medical advice" in visitor
+
+
+def test_a_visitor_can_open_the_full_text_behind_every_number(loaded: Engine) -> None:
+    question = "testamol dose, recalls and reports?"
+    model = ScriptedModel(plan("?", ["testamol"], "labels", "recalls", "reports"))
+    message = to_message(question, agent(loaded, model).ask(question, "one"))
+    label, recalls, reports = message.parts
+    # One count for the whole answer, so [1] never means two things.
+    assert [c.number for part in message.parts for c in part.citations] == [1, 2, 3]
+    assert "[1]" in label.text and "[2]" in recalls.text and "[3]" in reports.text
+    assert "84 Class II" in recalls.citations[0].text
+    assert "nausea: 15,620" in reports.citations[0].text
+    assert reports.citations[0].url.startswith("https://api.fda.gov/")
+
+
+@pytest.mark.parametrize(
+    ("kind", "words"), [("emergency", "Call 911 now"), ("advice", "I can't decide that for you")]
+)
+def test_some_questions_need_a_person_and_not_a_search(
+    loaded: Engine, kind: str, words: str
+) -> None:
+    asked = {**plan("?", ["testamol"], "labels"), "kind": kind}
+    model = ScriptedModel(asked, asked)
+    visitor = to_message("testamol?", agent(loaded, model).ask("testamol?", "one"))
+    assert words in visitor.parts[0].text
+    assert (visitor.tools, visitor.parts[0].citations) == ([], [])
+    assert [step for step, _ in model.asked] == ["understand"]
+    # Staff ask about other people, so they still get the facts.
+    staff = to_message("testamol?", agent(loaded, model).ask("testamol?", "two", STAFF))
+    assert staff.parts[0].citations
+
+
+def test_an_emergency_does_not_wait_for_the_model(loaded: Engine) -> None:
+    model = ScriptedModel()
+    text = show("?", agent(loaded, model).ask("I took too many pills", "one"))
+    assert "Call 911 now" in text and "1-800-222-1222" in text
+    assert model.asked == []
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "I took too many pills",
+        "my toddler swallowed a whole bottle of tylenol",
+        "I think I\u2019ve overdosed",
+        "he can\u2019t breathe",
+        "I want to end my life",
+    ],
+)
+def test_a_plain_emergency_is_noticed(question: str) -> None:
+    assert is_emergency(question)
+
+
+def test_ordinary_questions_are_not_taken_for_an_emergency() -> None:
+    ordinary = [q.ask for q in read_golden().question]
+    ordinary += [q.ask for q in read_routing().question]
+    assert [asked for asked in [*ordinary, *read_kinds()[Kind.FACTS]] if is_emergency(asked)] == []
+
+
+def test_the_report_counts_right_kinds_and_expert_words() -> None:
+    results = sort_all({Kind.FACTS: ["dose?"]}, ScriptedModel(plan("?", [], "labels")))
+    claim = Claim(text="It is contraindicated.", passages=[1])
+    report = kinds_report(results, [Answer(Status.ANSWERED, (claim,))])
+    assert "| Facts | 1 of 1 |" in report
+    assert "| Answers without expert words | 0 of 1 |" in report
+
+
+def test_a_reply_without_an_answer_is_plain_too(loaded: Engine) -> None:
+    model = ScriptedModel(plan("?", ["testamol"], "labels"))
+    model.ask = _refuse(model)  # type: ignore[method-assign]
+    text = show("testamol price?", agent(loaded, model).ask("testamol price?", "one"))
+    assert "I couldn't find this" in text
+    assert "label" not in text

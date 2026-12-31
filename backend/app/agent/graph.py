@@ -7,6 +7,7 @@ The model never chooses a next step, so a question can't send the agent in circl
 
 from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import date
 from typing import Annotated, Any, Literal, TypedDict
 
 from langgraph.channels import UntrackedValue
@@ -21,10 +22,28 @@ from app import trace
 from app.access.roles import PUBLIC, STAFF_ONLY
 from app.agent import replies
 from app.agent.drugs import Drug, DrugNames
-from app.agent.message import MANUAL_NOTE, MANUAL_SILENT, Message, Part, notes, text_part
+from app.agent.message import (
+    MANUAL_NOTE,
+    MANUAL_SILENT,
+    Citation,
+    Message,
+    Part,
+    guidance,
+    notes,
+    plain_part,
+    text_part,
+)
 from app.agent.openfda import OpenFda, OpenFdaError
-from app.agent.understand import MAX_DRUGS, Plan, Tool, understand
-from app.answers.answer import MANUAL_INSTRUCTIONS, MANUAL_MIN_SCORE, Answer, Status, answer
+from app.agent.understand import MAX_DRUGS, Kind, Plan, Tool, is_emergency, understand
+from app.answers.answer import (
+    INSTRUCTIONS,
+    MANUAL_INSTRUCTIONS,
+    MANUAL_MIN_SCORE,
+    PLAIN_INSTRUCTIONS,
+    Answer,
+    Status,
+    answer,
+)
 from app.answers.gateway import ChatModel
 from app.search.hybrid import Passage, Search
 
@@ -46,6 +65,8 @@ class Checked:
 
     text: str
     source: str = ""
+    # For a visitor, who sees a short text and can open the full one.
+    citation: Citation | None = None
 
 
 @dataclass(frozen=True)
@@ -57,6 +78,8 @@ class Reply:
     reports: tuple[Checked, ...]
     # Only for people who may read the staff manual.
     manual: LabelAnswer | None = None
+    # For a visitor: everyday words.
+    plain: bool = False
 
 
 @dataclass(frozen=True)
@@ -64,6 +87,11 @@ class Reader:
     """Who is asking. It is passed along with each question and never saved."""
 
     access: frozenset[str] = PUBLIC
+
+    @property
+    def plain(self) -> bool:
+        """Staff get the detailed version, and everyone else everyday words."""
+        return not self.access & STAFF_ONLY
 
 
 class State(TypedDict, total=False):
@@ -114,7 +142,7 @@ class Agent:
         graph.add_node("manual", self._read_manual)
         graph.add_node("reply", _remember)
         graph.add_edge(START, "understand")
-        graph.add_edge("understand", "names")
+        graph.add_conditional_edges("understand", _can_answer, ["names", "reply"])
         graph.add_conditional_edges("names", _where_to_look, ["labels", "recalls", "reports"])
         graph.add_edge("labels", "manual")
         graph.add_edge("recalls", "manual")
@@ -135,11 +163,16 @@ class Agent:
                 # Saves once, at the end, and not after every step.
                 durability="exit",
             )
-        return _reply(state)
+        return _reply(state, Reader(access))
 
-    def _understand(self, state: State) -> dict[str, Any]:
+    def _understand(self, state: State, runtime: Runtime[Reader]) -> dict[str, Any]:
+        asked = state["asked"]
+        if runtime.context.plain and is_emergency(asked):
+            # Without the model: this answer must not wait for it, or fail with it.
+            plan = Plan(question=asked, drugs=[], tools=[Tool.LABELS], kind=Kind.EMERGENCY)
+            return {"plan": plan}
         with trace.step("understand"):
-            return {"plan": understand(state["asked"], state.get("history", []), self._model)}
+            return {"plan": understand(asked, state.get("history", []), self._model)}
 
     def _find_names(self, state: State) -> dict[str, Any]:
         said = " ".join([*state.get("history", []), state["asked"]])
@@ -148,7 +181,7 @@ class Agent:
         drugs = {drug.ingredients: drug for drug in reversed([d for d in found if d])}
         return {"drugs": tuple(reversed(drugs.values()))}
 
-    def _ask_labels(self, state: State) -> dict[str, Any]:
+    def _ask_labels(self, state: State, runtime: Runtime[Reader]) -> dict[str, Any]:
         plan, drugs = state["plan"], state["drugs"]
         meanings = [drug.meaning for drug in drugs if drug.meaning]
         question = plan.question + (f" ({'; '.join(meanings)})" if meanings else "")
@@ -157,22 +190,34 @@ class Agent:
         if Tool.INTERACTIONS in plan.tools:
             # Labels often open with studies that found no effect. The danger must not come last.
             question += RISK_FIRST
-        return {"labels": LabelAnswer(answer(question, passages, self._model), tuple(passages))}
+        instructions = PLAIN_INSTRUCTIONS if runtime.context.plain else INSTRUCTIONS
+        found = answer(question, passages, self._model, instructions)
+        return {"labels": LabelAnswer(found, tuple(passages))}
 
-    def _check_recalls(self, state: State) -> dict[str, Any]:
+    def _check_recalls(self, state: State, runtime: Runtime[Reader]) -> dict[str, Any]:
         def check(drug: Drug) -> Checked:
             found = self._fda.recalls(drug.names or (drug.asked,), drug.ingredients)
             text = replies.recalls_text(drug, found)
-            return Checked(text, replies.source("Recall records", found.updated, found.url))
+            source = replies.source("Recall records", found.updated, found.url)
+            if not runtime.context.plain:
+                return Checked(text, source)
+            record = _record("FDA recall records", found.updated, text, found.url)
+            plain = replies.plain_recalls_text(drug, found)
+            return Checked(plain, source, record if found.total else None)
 
         with trace.step("recalls", "TOOL"):
             return {"recalls": _for_each(state["drugs"], "recalls", check)}
 
-    def _check_reports(self, state: State) -> dict[str, Any]:
+    def _check_reports(self, state: State, runtime: Runtime[Reader]) -> dict[str, Any]:
         def check(drug: Drug) -> Checked:
             found = self._fda.reports(drug.names or (drug.asked,), drug.ingredients)
             text = replies.reports_text(drug, found)
-            return Checked(text, replies.source("Side effect reports", found.updated, found.url))
+            source = replies.source("Side effect reports", found.updated, found.url)
+            if not runtime.context.plain:
+                return Checked(text, source)
+            record = _record("Side effect reports to the FDA", found.updated, text, found.url)
+            plain = replies.plain_reports_text(drug, found)
+            return Checked(plain, source, record if found.total else None)
 
         with trace.step("reports", "TOOL"):
             return {"reports": _for_each(state["drugs"], "side effect reports", check)}
@@ -189,26 +234,33 @@ class Agent:
         return {"manual": LabelAnswer(found, passages)}
 
 
+def _can_answer(state: State, runtime: Runtime[Reader]) -> str:
+    """An emergency or a personal decision needs a person, not a search."""
+    facts = state["plan"].kind is Kind.FACTS
+    return "names" if facts or not runtime.context.plain else "reply"
+
+
 def _where_to_look(state: State) -> list[str]:
     tools = state["plan"].tools
     nodes = [tool.value for tool in (Tool.RECALLS, Tool.REPORTS) if tool in tools]
     return ["labels", *nodes] if {Tool.LABELS, Tool.INTERACTIONS} & set(tools) else nodes
 
 
-def _reply(state: dict[str, Any]) -> Reply:
+def _reply(state: dict[str, Any], reader: Reader) -> Reply:
     return Reply(
         state["plan"],
-        state["drugs"],
+        state.get("drugs", ()),
         state.get("labels"),
         state.get("recalls", ()),
         state.get("reports", ()),
         state.get("manual"),
+        reader.plain,
     )
 
 
-def _remember(state: State) -> dict[str, Any]:
+def _remember(state: State, runtime: Runtime[Reader]) -> dict[str, Any]:
     history = [*state.get("history", []), state["plan"].question]
-    message = to_message(state["asked"], _reply(dict(state)))
+    message = to_message(state["asked"], _reply(dict(state), runtime.context))
     return {
         "history": history[-REMEMBERED_QUESTIONS:],
         "messages": [*state.get("messages", []), message][-SAVED_MESSAGES:],
@@ -217,17 +269,27 @@ def _remember(state: State) -> dict[str, Any]:
 
 def to_message(asked: str, reply: Reply) -> Message:
     """What the person sees. An empty answer is left out when the staff manual has one."""
+    if reply.plain and reply.plan.kind is not Kind.FACTS:
+        return guidance(asked, reply.plan.kind)
     plan, parts = reply.plan, []
     manual = reply.manual if reply.manual and _answered(reply.manual) else None
     together = Tool.INTERACTIONS in plan.tools
     # "I don't know" about an interaction always stays, because it comes with a warning.
     if reply.labels and (_answered(reply.labels) or together or not manual):
         result = reply.labels.answer
-        extra = replies.interaction_notes(reply.drugs, _answered(reply.labels)) if together else []
-        parts.append(text_part("labels", result, reply.labels.passages, extra))
+        extra = (
+            replies.interaction_notes(reply.drugs, _answered(reply.labels), plain=reply.plain)
+            if together
+            else []
+        )
+        part = text_part("labels", result, reply.labels.passages, extra)
+        parts.append(plain_part(part, result, 0) if reply.plain else part)
     if reply.drugs or not manual:
-        parts += [_records("recalls", checked) for checked in reply.recalls]
-        parts += [_records("reports", checked) for checked in reply.reports]
+        records = [_records("recalls", checked) for checked in reply.recalls]
+        records += [_records("reports", checked) for checked in reply.reports]
+        for part in records:
+            used = sum(len(earlier.citations) for earlier in parts)
+            parts.append(plain_part(part, None, used) if reply.plain else part)
     if manual:
         parts.append(text_part("manual", manual.answer, manual.passages, [MANUAL_NOTE]))
     remarks = notes(plan, [drug.meaning for drug in reply.drugs])
@@ -239,13 +301,28 @@ def to_message(asked: str, reply: Reply) -> Message:
         tools=plan.tools,
         notes=remarks,
         parts=parts,
+        plain=reply.plain,
     )
 
 
 def _records(place: Literal["recalls", "reports"], checked: Checked) -> Part:
     # Without a source, the FDA was not asked or did not answer.
     status = Status.ANSWERED if checked.source else Status.NOT_FOUND
-    return Part(place=place, status=status, text=checked.text, source=checked.source)
+    citations = [checked.citation] if checked.citation else []
+    return Part(
+        place=place, status=status, text=checked.text, source=checked.source, citations=citations
+    )
+
+
+def _record(label: str, updated: str, text: str, url: str) -> Citation:
+    """The full FDA text behind a short one."""
+    try:
+        day = date.fromisoformat(updated)
+    except ValueError:
+        day = None
+    return Citation(
+        number=1, label=label, company="FDA", effective_date=day, section=label, text=text, url=url
+    )
 
 
 def _answered(found: LabelAnswer) -> bool:

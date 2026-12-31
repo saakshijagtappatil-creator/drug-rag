@@ -35,6 +35,7 @@ REPLY = {
 class FakeOllama:
     def __init__(self) -> None:
         self.status = 200
+        self.fails_once = False
         self.reply: dict[str, Any] = {}
         self.sent: list[dict[str, Any]] = []
         fake = self
@@ -44,8 +45,12 @@ class FakeOllama:
                 body = self.rfile.read(int(self.headers["content-length"]))
                 if self.path != "/api/show":  # LiteLLM asks what the model can do.
                     fake.sent.append(json.loads(body))
+                if fake.fails_once and self.path != "/api/show":
+                    fake.fails_once, status = False, 500
+                else:
+                    status = fake.status
                 answer = json.dumps({**REPLY, **fake.reply}).encode()
-                self.send_response(fake.status)
+                self.send_response(status)
                 self.send_header("content-type", "application/json")
                 self.send_header("content-length", str(len(answer)))
                 self.end_headers()
@@ -99,8 +104,16 @@ def test_ollama_problems_are_explained(
 ) -> None:
     fake.status, fake.reply = status, body
     with pytest.raises(ModelError, match=message) as caught:
-        Ollama("some-model", fake.url).ask("", "", {})
+        Ollama("some-model", fake.url, pause=0).ask("", "", {})
+    # Only a failure of Ollama itself is worth a second try.
+    assert len(fake.sent) == (2 if status == 500 else 1)
     assert caught.value.about_answer is about_answer
+
+
+def test_a_short_failure_of_ollama_is_tried_again(fake: FakeOllama) -> None:
+    fake.fails_once = True
+    assert Ollama("some-model", fake.url, pause=0).ask("system", "user", {}) == '{"a": 1}'
+    assert len(fake.sent) == 2
 
 
 def test_says_when_ollama_is_not_running() -> None:

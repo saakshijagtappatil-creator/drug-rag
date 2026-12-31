@@ -61,7 +61,7 @@ make users   # once: choose a password for each demo user
 make ask
 ```
 
-The first run also downloads the reranker, about 2.3 GB. Every answer cites the label sections it came from. When the labels don't support an answer, it says "I don't know".
+The first run also downloads the reranker, about 2.3 GB. Every answer cites the label sections it came from. When the labels don't support an answer, it says so and doesn't guess. Visitors get [everyday words](docs/visitor-answers.md), and pharmacists the detailed version.
 
 Follow-up questions work: ask "What is the usual dose of Zoloft?" and then "and for children?". Type `new` to start over, or `last` to continue your last conversation. The agent decides where to look:
 
@@ -113,7 +113,7 @@ The filter is part of the database query, so a public user can't talk the model 
 
 `make eval` asks the [golden questions](backend/app/evals/golden.toml) and writes a report to `docs/evals/`. `make eval NAME=trial` names the run. To compare two models, and let each one judge the other's answers, use `make eval OPTIONS="--models gemma4:12b qwen3.5:9b"`. `make eval-search` scores only the search, which is much quicker. You can stop either one and run it again: it carries on.
 
-`make eval-agent` scores the agent. It checks the tool choice on [50 questions](backend/app/evals/routing.toml), then asks the golden questions through the agent, to see that nothing got worse.
+`make eval-agent` scores the agent. It checks the tool choice on [50 questions](backend/app/evals/routing.toml), then asks the golden questions through the agent, to see that nothing got worse. It also checks that emergencies and personal decisions are sent to the right people.
 
 `make down` stops the services and keeps their data. `make check` runs every test. `make help` lists the rest.
 

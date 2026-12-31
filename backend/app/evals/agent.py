@@ -16,6 +16,7 @@ from app.config import get_settings
 from app.db.session import get_engine
 from app.evals.__main__ import ROOT, current_commit
 from app.evals.golden import label_drugs, missing_quotes, read_golden
+from app.evals.kinds import kinds_report, read_kinds, sort_all
 from app.evals.marks import below_mark, tools_below_mark
 from app.evals.report import all_answer_scores, search_scores, write_report
 from app.evals.routing import read_routing, route_all, routing_report
@@ -35,6 +36,8 @@ def evaluate(name: str, routing_only: bool) -> tuple[Path, list[str]]:
     print(f"Checking the tool choice on {len(routing.question)} questions...")
     routed = route_all(routing, model)
     report = routing_report(name, routing, model.name, routed)
+    print("Checking emergencies and personal advice...")
+    kinds = sort_all(read_kinds(), model)
     problems = list(tools_below_mark(routed))
     if not routing_only:
         engine = get_engine()
@@ -58,6 +61,10 @@ def evaluate(name: str, routing_only: bool) -> tuple[Path, list[str]]:
         report += "\n" + write_report(name, golden, run.results, drugs)
         scores = all_answer_scores(golden, run.results, drugs)
         problems += below_mark(search_scores(golden, run.results, drugs), scores)
+        given = [answered.answer for answered in run.results.answers[model.name].values()]
+        report += "\n" + kinds_report(kinds, given)
+    else:
+        report += "\n" + kinds_report(kinds)
     path = ROOT / "docs" / "evals" / f"{name}.md"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(report)

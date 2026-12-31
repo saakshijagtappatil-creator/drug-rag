@@ -36,7 +36,7 @@ from app.agent import graph
 from app.agent.drugs import DrugNames
 from app.agent.graph import Agent
 from app.agent.message import MANUAL_SILENT
-from app.answers.answer import INSTRUCTIONS, MANUAL_INSTRUCTIONS
+from app.answers.answer import INSTRUCTIONS, MANUAL_INSTRUCTIONS, PLAIN_INSTRUCTIONS
 from app.answers.gateway import ModelError
 from app.db import Activity, Chunk, Label, LoginSession, Thread, UserAccount
 from app.ingest.embedding import embed_missing
@@ -83,7 +83,7 @@ class RepeatingModel:
         if self.broken:
             raise ModelError("Ollama is not running.")
         self.seen.append(user)
-        if system in (INSTRUCTIONS, MANUAL_INSTRUCTIONS):
+        if system in (INSTRUCTIONS, PLAIN_INSTRUCTIONS, MANUAL_INSTRUCTIONS):
             self.on_answer()
             found = re.findall(r'<passage id="(\d+)">\n.*?\n\n(.*?)\n</passage>', user, re.DOTALL)
             claims = [{"text": words, "passages": [int(number)]} for number, words in found]
@@ -170,7 +170,7 @@ def test_only_the_pharmacist_hears_that_the_manual_has_no_answer(
     visitor = app.ask(app.log_in("visitor"), RECALL)["message"]
     staff = app.ask(app.log_in("pharmacist"), RECALL)["message"]
     assert (staff["notes"], visitor["notes"]) == ([MANUAL_SILENT], [])
-    assert staff["parts"] == visitor["parts"]
+    assert [part["place"] for part in staff["parts"]] == ["recalls"]
 
 
 @pytest.mark.parametrize(

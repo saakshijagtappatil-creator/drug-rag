@@ -5,6 +5,7 @@ Nothing switches to a paid model by itself.
 """
 
 import os
+import time
 from dataclasses import dataclass
 from decimal import Decimal
 from typing import Any, Protocol
@@ -100,25 +101,24 @@ def _complete(model: str, system: str, user: str, schema: dict[str, Any], **opti
 class Ollama:
     """A model that runs in Ollama on this computer."""
 
-    def __init__(self, name: str, url: str, *, max_tokens: int = 2048) -> None:
+    def __init__(self, name: str, url: str, *, max_tokens: int = 2048, pause: float = 2) -> None:
         self.name = name
         self._url = url
         self._max_tokens = max_tokens
+        self._pause = pause
 
     def ask(self, system: str, user: str, schema: dict[str, Any]) -> str:
         try:
-            reply = _complete(
-                f"ollama_chat/{self.name}",
-                system,
-                user,
-                schema,
-                api_base=self._url,
-                think=False,
-                num_ctx=CONTEXT_TOKENS,
-                num_predict=self._max_tokens,
-            )
+            reply = self._chat(system, user, schema)
         except Exception as error:
-            raise self._explain(error) from None
+            if not _is_server_error(error):
+                raise self._explain(error) from None
+            # Ollama sometimes fails for a moment and then works again. This costs nothing.
+            time.sleep(self._pause)
+            try:
+                reply = self._chat(system, user, schema)
+            except Exception as again:
+                raise self._explain(again) from None
         if reply.ran_out:
             raise ModelError(f"{self.name} ran out of room before it finished.", about_answer=True)
         if reply.prompt_tokens + self._max_tokens > CONTEXT_TOKENS:
@@ -126,6 +126,18 @@ class Ollama:
                 f"The question and passages are too long for {self.name}.", about_answer=True
             )
         return reply.text
+
+    def _chat(self, system: str, user: str, schema: dict[str, Any]) -> _Reply:
+        return _complete(
+            f"ollama_chat/{self.name}",
+            system,
+            user,
+            schema,
+            api_base=self._url,
+            think=False,
+            num_ctx=CONTEXT_TOKENS,
+            num_predict=self._max_tokens,
+        )
 
     def load(self) -> None:
         # The same size as in ask, or Ollama loads the model a second time.
@@ -159,6 +171,13 @@ class Ollama:
                     )
                 return ModelError(f"Ollama returned error {status} for {self.name}.")
         return ModelError(f"{self.name} did not reply ({type(error).__name__}).")
+
+
+def _is_server_error(error: Exception) -> bool:
+    return any(
+        isinstance(cause, httpx.HTTPStatusError) and cause.response.is_server_error
+        for cause in _causes(error)
+    )
 
 
 def _causes(error: BaseException) -> list[BaseException]:
