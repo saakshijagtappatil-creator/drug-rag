@@ -9,7 +9,7 @@ setup: ## Install dependencies and turn on the secret check for commits
 	cd backend && uv sync
 	cd frontend && npm ci
 
-up: ## Start Postgres and Phoenix
+up: ## Start Postgres
 	docker compose up -d --remove-orphans
 
 down: ## Stop the services and keep their data

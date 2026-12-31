@@ -17,7 +17,7 @@ make setup
 cp .env.example .env
 ```
 
-Open `.env` and set `POSTGRES_PASSWORD` to a long password of your own. Set `CONVERSATION_KEY` to the output of `openssl rand -hex 32`. The other keys can wait. Then start the services, and run the backend and front end in two terminals:
+Open `.env` and set `POSTGRES_PASSWORD` to a long password of your own. Set `CONVERSATION_KEY` to the output of `openssl rand -hex 32`. The other keys can wait. Then start Postgres, and run the backend and front end in two terminals:
 
 ```bash
 make up
@@ -30,7 +30,7 @@ make web
 | --- | --- |
 | App | http://localhost:3000 |
 | API docs | http://127.0.0.1:8000/docs |
-| Traces (Phoenix) | http://127.0.0.1:6006 |
+| Traces (LangSmith), if you add `LANGSMITH_API_KEY` to `.env` | https://smith.langchain.com |
 | Load pipeline (Dagster), after `make dagster` | http://127.0.0.1:3001 |
 
 ## Load the drug labels

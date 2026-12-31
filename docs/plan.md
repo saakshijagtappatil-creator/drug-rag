@@ -60,7 +60,7 @@ flowchart TD
   I --> Q
 ```
 
-Shared services: Postgres for state, audit and exact cache matches; Phoenix for traces.
+Shared services: Postgres for state, audit and exact cache matches; LangSmith for traces.
 
 ## Answer cache
 
@@ -88,7 +88,7 @@ Repeated and similar questions reuse an earlier answer and its citations, which 
 | Local model | Ollama with gemma4:12b | An 8 GB download that got 97% of the facts right in the first run. gemma4:26b and qwen3.8:27b did not fit on the disk | Cloud free tiers: usage limits |
 | Model gateway | LiteLLM | One interface, fallbacks, spend limits | A custom client per provider |
 | Paid test model | OpenRouter key limited to $3 | Many models behind one key | Separate accounts per provider |
-| Tracing | Arize Phoenix | Free and light to run locally | Self-hosted Langfuse: more services to run |
+| Tracing | LangSmith | Made for LangGraph, named in some job posts, and nothing extra runs on the Mac. It gets step names, times and token counts, never questions or answers (changed 2026-12-30, was Arize Phoenix) | Arize Phoenix: keeps everything on the Mac, but fewer teams ask for it |
 | Evals | pytest, Ragas | Runs in CI and scores retrieval and faithfulness | Manual spot checks |
 | Front end | Next.js | Streaming chat with clickable citations | Streamlit: quicker, less polished |
 | Public demo | Cloudflare Tunnel to the Mac | Free and keeps the full data; the Mac must be on | Free cloud tiers: too small for all labels |
@@ -153,7 +153,7 @@ No fixed dates. A phase starts when the one before passes its check.
 | 3. Agent | Router, openFDA tools for recalls and adverse events, interaction lookup from labels | Agent coder | Right tool chosen on test questions | Merge |
 | 4. Wrapper | Roles, retrieval filters, checkpoints, gateway, audit | Wrapper coder, Reviewer | No restricted document leaks in two-role tests | Access rules |
 | 5. Answer cache | Exact and similar matching with safety checks | Retrieval coder, QA | Look-alike questions miss the cache | Matching rules |
-| 6. Front end | Streaming chat, citations, medical advice guardrail | Front end coder | The demo runs end to end | Merge |
+| 6. Front end | Sign in with Google, guest mode, streaming chat, citations, medical advice guardrail | Front end coder | The demo runs end to end | Merge, and the login design |
 | 7. Full load and release | Every ingredient on DailyMed with up to 3 labels each, public demo, write-up | Data coder, Deployer | Scores hold on the full data | Data load and deployment |
 
 CI runs tests and retrieval evals on a small sample. Answer quality evals need the local model, so run them on the Mac before each merge.
@@ -207,7 +207,7 @@ Create:
 2. The agents in .claude/agents/ exactly as the plan's Agents table describes, each with only the tools it needs.
 3. The skills spl-label-parsing, run-evals and access-control-tests in .claude/skills/.
 4. Hooks in .claude/settings.json that ask me before merges, pushes to main, migrations, the full data load and deployment.
-5. Docker Compose for Postgres with pgvector and Phoenix (Ollama runs natively on macOS), a FastAPI health check, a Next.js page and CI.
+5. Docker Compose for Postgres with pgvector (Ollama runs natively on macOS), a FastAPI health check, a Next.js page and CI.
 
 Done when: the app starts, CI is green, and you have shown me that one hook blocks and asks.
 ```
@@ -269,7 +269,9 @@ Read CLAUDE.md and docs/plan.md. Do phase 6 only, using the front end coder. Pla
 
 Build the Next.js chat: streaming answers, clickable citations, login, thumbs up and down feedback, and a clear notice that this is not medical advice. Refuse personal dosing or diagnosis requests and point to a professional. For emergencies, tell the user to contact emergency services.
 
-Done when: the two-role demo runs end to end in the browser and end-to-end tests pass.
+Add Sign in with Google instead of passwords. An admin first lists a pharmacist's email and employee ID, and both must match at login. Everyone else gets the public role. Add a guest mode: public drug questions without a login, no saved chats and a daily limit. Show me the design, the access rules and any new tables first (added 2026-12-30).
+
+Done when: nobody outside the list can get the pharmacist role, the two-role demo runs end to end in the browser and end-to-end tests pass.
 ```
 
 ## Phase 7: Full load and release

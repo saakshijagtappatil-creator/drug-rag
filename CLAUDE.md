@@ -9,13 +9,13 @@ Read before working:
 
 ## Stack
 Python, FastAPI, LangGraph (thin wrapper), Dagster, Postgres with pgvector, BGE-M3,
-bge-reranker-v2-m3, LiteLLM, Ollama, Arize Phoenix, pytest, Ragas, Next.js.
+bge-reranker-v2-m3, LiteLLM, Ollama, LangSmith, pytest, Ragas, Next.js.
 Docker Compose for services. Ollama runs natively on macOS.
 
 ## Layout
 - `backend/`: FastAPI app, label loading (`app/ingest`), search (`app/search`), answers (`app/answers`), agent and FDA tools (`app/agent`), login, roles and saved conversations (`app/access`), scoring (`app/evals`), tables (`app/db`, `migrations/`) and tests (uv). `frontend/`: Next.js app and tests (npm).
 - `docs/`: plan, context and `decisions/`. `.claude/`: agents, skills and the approval hook.
-- `docker-compose.yml`: Postgres (with pgvector) and Phoenix, reachable from this computer only.
+- `docker-compose.yml`: Postgres (with pgvector), reachable from this computer only.
 
 ## Commands
 - `make setup` once, then `make up`, `make api` and `make web`
